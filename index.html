@@ -215,6 +215,10 @@ nav{position:sticky;top:0;z-index:500;background:var(--nav-bg);backdrop-filter:b
 .card-artist{font-size:12px;color:var(--text2);font-weight:500;margin:4px 0 0;display:flex;align-items:center;gap:4px}
 .card-artist::before{content:'♪';font-size:10px;color:var(--gold)}
 .btn-card{width:100%;padding:7px 0;border-radius:100px;background:var(--red);color:#fff;border:none;font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:background .18s,box-shadow .18s;margin-top:auto;display:block}
+.card-tp{display:flex;align-items:center;gap:5px;margin:4px 0}
+.card-tp-btn{background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-size:11px;font-weight:700;padding:2px 7px;cursor:pointer;line-height:1.4;transition:background .15s,color .15s;font-family:'Poppins',sans-serif}
+.card-tp-btn:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.card-tp-key{font-size:11px;font-weight:700;padding:2px 8px;border-radius:100px;background:var(--red);color:#fff;min-width:34px;text-align:center;transition:background .2s}
 .btn-card:hover{background:var(--red-l);box-shadow:0 4px 14px rgba(139,26,26,0.35)}
 
 /* BUTTONS */
@@ -963,6 +967,10 @@ footer{background:#07090F;color:rgba(255,255,255,0.55);padding:44px 24px 26px}
           <span style="font-size:14px">⬇</span>
           <span style="font-size:13px;font-weight:600;color:#fff" id="heroDownloadCount">— shkarkime</span>
         </div>
+        <div id="heroRequestPill" style="display:none;align-items:center;gap:7px;background:rgba(255,255,255,0.1);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.15);border-radius:100px;padding:6px 16px">
+          <span style="font-size:14px">📝</span>
+          <span style="font-size:13px;font-weight:600;color:#fff" id="heroRequestCount">—</span>
+        </div>
       </div>
       <div class="search-outer">
         <div class="search-wrap">
@@ -977,6 +985,32 @@ footer{background:#07090F;color:rgba(255,255,255,0.55);padding:44px 24px 26px}
       </div>
     </div>
   </section>
+  <!-- Song of the Day -->
+  <section class="section" id="sotdSection" style="display:none;padding:0">
+    <div class="section-inner" style="padding:24px 0">
+      <div id="sotdInner" style="background:linear-gradient(135deg,rgba(139,26,26,0.07),rgba(44,64,116,0.09));border:1px solid var(--border);border-radius:20px;padding:20px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;position:relative;overflow:hidden">
+        <!-- decorative glow -->
+        <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(139,26,26,0.18),transparent 70%);pointer-events:none"></div>
+        <div style="position:absolute;bottom:-20px;left:60px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(44,64,116,0.15),transparent 70%);pointer-events:none"></div>
+        <!-- label -->
+        <div style="display:flex;flex-direction:column;min-width:90px">
+          <span style="font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);opacity:.8">TODAY</span>
+          <span id="sotdLabel" style="font-size:13px;font-weight:800;color:var(--text)" data-sq="🌟 Kënga e Ditës" data-en="🌟 Song of the Day">🌟 Kënga e Ditës</span>
+        </div>
+        <!-- thumb -->
+        <img id="sotdThumb" src="" alt="" style="width:68px;height:68px;border-radius:14px;object-fit:cover;flex-shrink:0;box-shadow:0 4px 16px rgba(0,0,0,0.25);display:none"/>
+        <!-- info -->
+        <div style="flex:1;min-width:140px">
+          <div id="sotdTitle" style="font-size:16px;font-weight:800;color:var(--text);line-height:1.2;margin-bottom:3px">—</div>
+          <div id="sotdArtist" style="font-size:12px;color:var(--text2);margin-bottom:6px">—</div>
+          <span id="sotdKey" style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;background:var(--red);color:#fff"></span>
+        </div>
+        <!-- CTA -->
+        <button id="sotdBtn" class="btn btn-primary btn-sm" onclick="" style="flex-shrink:0;white-space:nowrap" data-sq="Hap Këngën →" data-en="Open Song →">Hap Këngën →</button>
+      </div>
+    </div>
+  </section>
+
   <!-- Recently Added — TOP of page after hero -->
   <section class="section">
     <div class="section-inner">
@@ -2008,14 +2042,30 @@ footer{background:#07090F;color:rgba(255,255,255,0.55);padding:44px 24px 26px}
     </div>
     <!-- Song request -->
     <div style="margin-top:32px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px">
-      <h3 style="font-size:16px;font-weight:700;color:var(--text);font-family:'Poppins',sans-serif;margin:0 0 8px" data-sq="🎵 Kërko një Këngë" data-en="🎵 Request a Song">🎵 Kërko një Këngë</h3>
+      <h3 style="font-size:16px;font-weight:700;color:var(--text);font-family:'Poppins',sans-serif;margin:0 0 6px" data-sq="🎵 Kërko një Këngë" data-en="🎵 Request a Song">🎵 Kërko një Këngë</h3>
       <p style="font-size:13px;color:var(--text2);margin:0 0 20px;line-height:1.6" data-sq="Nëse dëshironi të shtojmë një këngë specifike, plotësoni formularin." data-en="If you would like us to add a specific song, fill in the form below.">Nëse dëshironi të shtojmë një këngë specifike, plotësoni formularin.</p>
-      <div style="display:flex;flex-direction:column;gap:12px">
-        <input id="reqName" type="text" style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-family:'Poppins',sans-serif;font-size:13px;outline:none;box-sizing:border-box" placeholder="Emri juaj (opsional)">
-        <input id="reqSongTitle" type="text" style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-family:'Poppins',sans-serif;font-size:13px;outline:none;box-sizing:border-box" placeholder="Titulli i këngës *">
-        <input id="reqArtist" type="text" style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-family:'Poppins',sans-serif;font-size:13px;outline:none;box-sizing:border-box" placeholder="Artisti / Grupi">
-        <input id="reqYoutube" type="url" style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-family:'Poppins',sans-serif;font-size:13px;outline:none;box-sizing:border-box" placeholder="Link YouTube (opsional)">
-        <button class="btn btn-primary btn-sm" style="align-self:flex-start" onclick="sendSongRequest()">🎵 Dërgo Kërkesën →</button>
+      <!-- Success confirmation — hidden until submission -->
+      <div id="reqSuccess" style="display:none;background:rgba(34,197,94,0.08);border:1.5px solid rgba(34,197,94,0.35);border-radius:14px;padding:18px 20px;margin-bottom:16px">
+        <div style="font-weight:700;color:#16a34a;font-size:14px;margin-bottom:6px">✅ <span data-sq="Kërkesa u dërgua!" data-en="Request sent!">Kërkesa u dërgua!</span></div>
+        <div id="reqSuccessDetail" style="font-size:12px;color:var(--text2);line-height:1.6"></div>
+        <button onclick="resetSongRequestForm()" style="margin-top:12px;background:transparent;border:1px solid var(--border);border-radius:8px;padding:5px 14px;font-size:12px;font-family:'Poppins',sans-serif;color:var(--text2);cursor:pointer" data-sq="Dërgo një kërkesë tjetër →" data-en="Send another request →">Dërgo një kërkesë tjetër →</button>
+      </div>
+      <div id="reqForm" style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <input id="reqName" type="text" maxlength="60" style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-family:'Poppins',sans-serif;font-size:13px;outline:none;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='var(--blue-mid)'" onblur="this.style.borderColor='var(--border)'" data-placeholder-sq="Emri juaj (opsional)" data-placeholder-en="Your name (optional)" placeholder="Emri juaj (opsional)">
+          <input id="reqEmail" type="email" maxlength="100" style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-family:'Poppins',sans-serif;font-size:13px;outline:none;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='var(--blue-mid)'" onblur="this.style.borderColor='var(--border)'" data-placeholder-sq="Email (do t'ju njoftojmë)" data-placeholder-en="Email (we'll notify you)" placeholder="Email (do t'ju njoftojmë)">
+        </div>
+        <input id="reqSongTitle" type="text" maxlength="120" style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-family:'Poppins',sans-serif;font-size:13px;outline:none;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'" oninput="_reqCheckDuplicate(this.value)" data-placeholder-sq="Titulli i këngës *" data-placeholder-en="Song title *" placeholder="Titulli i këngës *">
+        <div id="reqDuplicateHint" style="display:none;padding:8px 12px;border-radius:9px;border:1.5px solid rgba(240,192,64,0.4);background:rgba(240,192,64,0.07);font-size:12px;line-height:1.5"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <input id="reqArtist" type="text" maxlength="80" style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-family:'Poppins',sans-serif;font-size:13px;outline:none;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='var(--blue-mid)'" onblur="this.style.borderColor='var(--border)'" data-placeholder-sq="Artisti / Grupi" data-placeholder-en="Artist / Band" placeholder="Artisti / Grupi">
+          <input id="reqYoutube" type="text" maxlength="200" style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-family:'Poppins',sans-serif;font-size:13px;outline:none;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='var(--blue-mid)'" onblur="this.style.borderColor='var(--border)'" data-placeholder-sq="Link YouTube (opsional)" data-placeholder-en="YouTube link (optional)" placeholder="Link YouTube (opsional)">
+        </div>
+        <textarea id="reqNote" maxlength="300" rows="2" style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-family:'Poppins',sans-serif;font-size:13px;outline:none;box-sizing:border-box;resize:none;line-height:1.5;transition:border-color .15s" onfocus="this.style.borderColor='var(--blue-mid)'" onblur="this.style.borderColor='var(--border)'" data-placeholder-sq="Shënim shtesë (opsional) — p.sh. versioni, akordet, etj." data-placeholder-en="Extra note (optional) — e.g. version, chords, etc." placeholder="Shënim shtesë (opsional) — p.sh. versioni, akordet, etj."></textarea>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <button id="reqSubmitBtn" class="btn btn-primary btn-sm" style="align-self:flex-start" onclick="sendSongRequest()">🎵 <span data-sq="Dërgo Kërkesën →" data-en="Send Request →">Dërgo Kërkesën →</span></button>
+          <span id="reqCooldownMsg" style="display:none;font-size:11px;color:var(--text3)" data-sq="Kërkesa u dërgua, provo sërish pas 5 minutash." data-en="Request sent, try again in 5 minutes.">Kërkesa u dërgua, provo sërish pas 5 minutash.</span>
+        </div>
       </div>
     </div>
   </div>
@@ -3095,6 +3145,20 @@ async function updateHeroStats(){
     if(viewEl) viewEl.textContent=`${totalViews.toLocaleString()} ${sq?'shikime':'views'}`;
     if(dlEl) dlEl.textContent=`${totalDl.toLocaleString()} ${sq?'shkarkime':'downloads'}`;
   }catch(e){console.warn('[stats] hero update:',e);}
+  // Pending request count — fire-and-forget
+  try {
+    const sb=getSB();
+    if(sb){
+      const {count}=await sb.from('song_requests').select('*',{count:'exact',head:true}).eq('done',false);
+      const pill=document.getElementById('heroRequestPill');
+      const el=document.getElementById('heroRequestCount');
+      if(el && count!=null && count>0){
+        const sq=currentLang==='sq';
+        el.textContent=`${count} ${sq?'kërkesa':'requests'}`;
+        if(pill) pill.style.display='flex';
+      }
+    }
+  }catch(e){}
 }
 
 function openShareModal(){
@@ -3761,6 +3825,79 @@ function isNewSong(song){
   return idx >= 0 && idx < 5; // top 5 newest get badge
 }
 
+// ─── Card quick-transpose helpers ───────────────────────────────────────────
+function _cardDisplayKey(song){
+  try{
+    const steps=parseInt(localStorage.getItem('aa_tp_'+song.id)||'0');
+    if(steps===0) return song.key;
+    const isMinor=song.key.includes('m')&&!song.key.includes('maj');
+    const baseKey=song.key.replace(/m$/,'').replace(/maj7?$/,'').replace(/[0-9]/g,'');
+    const idx=noteToIdx(baseKey);
+    if(idx<0) return song.key;
+    const newIdx=((idx+steps)%12+12)%12;
+    return SHARP_DISPLAY[newIdx]+(isMinor?'m':'');
+  }catch(e){ return song.key; }
+}
+
+function cardTranspose(e, songId, dir){
+  e.stopPropagation();
+  try{
+    const cur=parseInt(localStorage.getItem('aa_tp_'+songId)||'0');
+    const next=cur+dir;
+    next===0?localStorage.removeItem('aa_tp_'+songId):localStorage.setItem('aa_tp_'+songId,next);
+    // Update all displayed key badges for this song
+    const song=SONGS.find(s=>s.id===songId);
+    if(!song) return;
+    document.querySelectorAll('#card-tp-'+songId).forEach(el=>{
+      el.textContent=_cardDisplayKey(song);
+    });
+    document.querySelectorAll('#card-tp-reset-'+songId).forEach(el=>{
+      el.style.display=next!==0?'inline':'none';
+    });
+  }catch(e){}
+}
+
+function cardTransposeReset(e, songId){
+  e.stopPropagation();
+  try{
+    localStorage.removeItem('aa_tp_'+songId);
+    const song=SONGS.find(s=>s.id===songId);
+    if(!song) return;
+    document.querySelectorAll('#card-tp-'+songId).forEach(el=>{ el.textContent=song.key; });
+    document.querySelectorAll('#card-tp-reset-'+songId).forEach(el=>{ el.style.display='none'; });
+  }catch(e){}
+}
+
+// ─── Song of the Day ─────────────────────────────────────────────────────────
+function renderSotd(){
+  const sec=document.getElementById('sotdSection');
+  if(!sec||!SONGS.length) return;
+  const sq=currentLang==='sq';
+  // Pick song deterministically by day-of-year
+  const now=new Date();
+  const start=new Date(now.getFullYear(),0,1);
+  const doy=Math.floor((now-start)/86400000);
+  const song=SONGS[doy%SONGS.length];
+  if(!song){ sec.style.display='none'; return; }
+  // Populate
+  const thumb=document.getElementById('sotdThumb');
+  const titleEl=document.getElementById('sotdTitle');
+  const artistEl=document.getElementById('sotdArtist');
+  const keyEl=document.getElementById('sotdKey');
+  const btn=document.getElementById('sotdBtn');
+  const label=document.getElementById('sotdLabel');
+  if(label){ label.textContent=sq?'🌟 Kënga e Ditës':'🌟 Song of the Day'; }
+  if(titleEl) titleEl.textContent=song.title;
+  if(artistEl) artistEl.textContent=song.artist;
+  if(keyEl) keyEl.textContent=song.key;
+  if(btn){ btn.textContent=sq?'Hap Këngën →':'Open Song →'; btn.onclick=()=>openSong(song.id); }
+  if(thumb){
+    const src=song.thumb||makeThumbnail(song.thumbGrad||['#1a2a4a','#2c4074','#5a80c0'],song.title);
+    thumb.src=src; thumb.alt=song.title; thumb.style.display='block';
+  }
+  sec.style.display='block';
+}
+
 // Builds a single song card DOM element for the grid views.
 // Uses a canvas-generated gradient thumbnail if no real cover image exists.
 function buildCard(song){
@@ -3780,6 +3917,12 @@ function buildCard(song){
       <div class="card-title">${song.title}</div>
       <div class="card-orig">${song.original||''}</div>
       <div class="card-artist">${song.artist}</div>
+      <div class="card-tp">
+        <button class="card-tp-btn" onclick="cardTranspose(event,${song.id},-1)" title="♭ Lower key">−1</button>
+        <span class="card-tp-key" id="card-tp-${song.id}">${_cardDisplayKey(song)}</span>
+        <button class="card-tp-btn" onclick="cardTranspose(event,${song.id},+1)" title="♯ Raise key">+1</button>
+        <span id="card-tp-reset-${song.id}" onclick="cardTransposeReset(event,${song.id})" style="display:none;font-size:10px;color:var(--text3);cursor:pointer;margin-left:2px" title="Reset key">↻</span>
+      </div>
       <button class="btn-card" onclick="openSong(${song.id})">${t('view-song')}</button>
     </div>`;
   d.querySelector('.card-thumb').onclick=()=>openSong(song.id);
@@ -4005,6 +4148,9 @@ async function _renderHomeImpl(){
   if(fav) fav.innerHTML='';
   if(topGrid) topGrid.innerHTML='';
   if(topVGrid) topVGrid.innerHTML='';
+
+  // Song of the Day
+  renderSotd();
 
   // Recently added — TOP, newest 10
   SONGS.slice(0,20).forEach(s=>r.appendChild(buildCard(s)));
@@ -7147,14 +7293,85 @@ function getPopularityScore(songId, STATS){
     closeAC('heroAC');
   }, {passive:true});
 })();
-async function sendSongRequest(){
-  const name = document.getElementById('reqName')?.value.trim();
-  const title = document.getElementById('reqSongTitle')?.value.trim();
-  const artist = document.getElementById('reqArtist')?.value.trim();
-  const youtube = document.getElementById('reqYoutube')?.value.trim();
-  if(!title){ showToast('Shkruaj titullin e këngës!','error'); return; }
+// Live duplicate check for the song request form.
+// As the user types, searches SONGS for a close match and shows a hint if found.
+let _reqDupTimer = null;
+function _reqCheckDuplicate(val){
+  clearTimeout(_reqDupTimer);
+  const hint = document.getElementById('reqDuplicateHint');
+  if(!hint) return;
+  if(!val || val.length < 3){ hint.style.display='none'; return; }
+  _reqDupTimer = setTimeout(()=>{
+    if(!window.SONGS || !window.SONGS.length){ hint.style.display='none'; return; }
+    const q = normalizeSearch(val);
+    const sq = currentLang === 'sq';
+    const matches = SONGS.filter(s=>{
+      const tn = normalizeSearch(s.title);
+      const an = normalizeSearch(s.artist||'');
+      return tn.includes(q) || q.includes(tn) || (q.length>4 && an.includes(q));
+    }).slice(0,3);
+    if(matches.length){
+      const listHtml = matches.map(s=>
+        `<span onclick="openSong(${s.id})" style="cursor:pointer;color:var(--gold);text-decoration:underline;text-underline-offset:3px">${s.title}</span> <span style="color:var(--text3)">— ${s.artist}</span>`
+      ).join('<br>');
+      hint.innerHTML = `<span style="color:var(--gold);font-weight:700">⚠️ ${sq?'Mund të jetë tashmë në bibliotekë:':'Might already be in the library:'}</span><br>${listHtml}<br><span style="color:var(--text3);font-size:11px">${sq?'Nëse dëshiron version tjetër ose akorde, vazhdo me kërkesën.':'If you want a different version or chords, continue with your request.'}</span>`;
+      hint.style.display = 'block';
+    } else {
+      hint.style.display = 'none';
+    }
+  }, 350);
+}
 
-  const message = `🎵 KËRKESË KËNGË\n\nEmri: ${name||'Anonim'}\nKënga: ${title}\nArtisti: ${artist||'I panjohur'}\nYouTube: ${youtube||'—'}\nData: ${new Date().toLocaleString()}`;
+function resetSongRequestForm(){
+  ['reqName','reqEmail','reqSongTitle','reqArtist','reqYoutube','reqNote'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  const hint=document.getElementById('reqDuplicateHint');
+  if(hint) hint.style.display='none';
+  const form=document.getElementById('reqForm');
+  const success=document.getElementById('reqSuccess');
+  if(form) form.style.display='flex';
+  if(success) success.style.display='none';
+}
+
+async function sendSongRequest(){
+  const sq = currentLang==='sq';
+
+  // Cooldown guard — prevent spam (5 min window stored in sessionStorage)
+  try{
+    const lastSent = parseInt(sessionStorage.getItem('aa_req_sent')||'0');
+    if(Date.now()-lastSent < 5*60*1000){
+      const msg=document.getElementById('reqCooldownMsg');
+      if(msg){ msg.style.display='block'; setTimeout(()=>{ msg.style.display='none'; },4000); }
+      return;
+    }
+  } catch(e){}
+
+  const name    = document.getElementById('reqName')?.value.trim();
+  const email   = document.getElementById('reqEmail')?.value.trim();
+  const title   = document.getElementById('reqSongTitle')?.value.trim();
+  const artist  = document.getElementById('reqArtist')?.value.trim();
+  const youtube = document.getElementById('reqYoutube')?.value.trim();
+  const note    = document.getElementById('reqNote')?.value.trim();
+
+  if(!title){
+    const el=document.getElementById('reqSongTitle');
+    if(el){ el.style.borderColor='var(--red)'; el.focus(); setTimeout(()=>el.style.borderColor='var(--border)',2000); }
+    showToast(sq?'Shkruaj titullin e këngës!':'Please enter the song title!','error');
+    return;
+  }
+
+  // Disable button and show loading state
+  const btn=document.getElementById('reqSubmitBtn');
+  if(btn){ btn.disabled=true; btn.style.opacity='0.6'; btn.innerHTML=sq?'⏳ Duke dërguar...':'⏳ Sending...'; }
+
+  const noteParts = [];
+  if(artist) noteParts.push(`Artisti: ${artist}`);
+  if(youtube) noteParts.push(`YouTube: ${youtube}`);
+  if(note) noteParts.push(note);
+  const fullNote = noteParts.join('\n');
+
+  const message = `🎵 KËRKESË KËNGË\n\nEmri: ${name||'Anonim'}\nEmail: ${email||'—'}\nKënga: ${title}\nArtisti: ${artist||'I panjohur'}\nYouTube: ${youtube||'—'}\nShënim: ${note||'—'}\nData: ${new Date().toLocaleString()}`;
   let savedToDb = false;
 
   // Save to Supabase song_requests so the admin panel can see it.
@@ -7164,8 +7381,8 @@ async function sendSongRequest(){
       const { error } = await sb.from('song_requests').insert({
         song_name: title,
         name: name || 'Anonim',
-        email: '',
-        note: (artist ? `Artisti: ${artist}` : '') + (youtube ? `\nYouTube: ${youtube}` : ''),
+        email: email || '',
+        note: fullNote,
         done: false
       });
       if(!error){ savedToDb = true; updateRequestsBadge(); }
@@ -7178,11 +7395,28 @@ async function sendSongRequest(){
     await (window.emailjs||await new Promise((r,j)=>{const t=setInterval(()=>{if(window.emailjs){clearInterval(t);r(window.emailjs);}},50);setTimeout(()=>{clearInterval(t);j(new Error('emailjs timeout'));},10000);})).send('service_yr0bbyf','template_0sm4ndf',{name:name||'Vizitor',email:'request@adhurojme.al',message,time:new Date().toLocaleString()});
   } catch(e){ console.warn('Request email send:', e.message); }
 
+  // Re-enable button
+  if(btn){ btn.disabled=false; btn.style.opacity=''; btn.innerHTML=sq?'🎵 <span data-sq="Dërgo Kërkesën →" data-en="Send Request →">Dërgo Kërkesën →</span>':'🎵 <span data-sq="Dërgo Kërkesën →" data-en="Send Request →">Send Request →</span>'; }
+
   if(savedToDb || !sb){
-    showToast('✅ Kërkesa u dërgua! Faleminderit!','success');
-    ['reqName','reqSongTitle','reqArtist','reqYoutube'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+    // Mark cooldown
+    try{ sessionStorage.setItem('aa_req_sent', String(Date.now())); }catch(e){}
+
+    // Show inline success confirmation
+    const form=document.getElementById('reqForm');
+    const success=document.getElementById('reqSuccess');
+    const detail=document.getElementById('reqSuccessDetail');
+    if(detail){
+      const lines=[];
+      lines.push(`<strong>${sq?'Kënga':'Song'}: </strong>${title}`);
+      if(artist) lines.push(`<strong>${sq?'Artisti':'Artist'}: </strong>${artist}`);
+      if(email) lines.push(`<strong>Email: </strong>${email} — ${sq?'do t\'ju njoftojmë kur shtohet.':'we\'ll let you know when it\'s added.'}`);
+      detail.innerHTML=lines.join('<br>');
+    }
+    if(form) form.style.display='none';
+    if(success) success.style.display='block';
   } else {
-    showToast('❌ Gabim gjatë dërgimit. Provo sërish!','error');
+    showToast(sq?'❌ Gabim gjatë dërgimit. Provo sërish!':'❌ Error sending. Please try again!','error');
   }
 }
 
