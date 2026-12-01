@@ -3917,12 +3917,6 @@ function buildCard(song){
       <div class="card-title">${song.title}</div>
       <div class="card-orig">${song.original||''}</div>
       <div class="card-artist">${song.artist}</div>
-      <div class="card-tp">
-        <button class="card-tp-btn" onclick="cardTranspose(event,${song.id},-1)" title="♭ Lower key">−1</button>
-        <span class="card-tp-key" id="card-tp-${song.id}">${_cardDisplayKey(song)}</span>
-        <button class="card-tp-btn" onclick="cardTranspose(event,${song.id},+1)" title="♯ Raise key">+1</button>
-        <span id="card-tp-reset-${song.id}" onclick="cardTransposeReset(event,${song.id})" style="display:none;font-size:10px;color:var(--text3);cursor:pointer;margin-left:2px" title="Reset key">↻</span>
-      </div>
       <button class="btn-card" onclick="openSong(${song.id})">${t('view-song')}</button>
     </div>`;
   d.querySelector('.card-thumb').onclick=()=>openSong(song.id);
