@@ -129,15 +129,15 @@ body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);lin
 
 /* NAV */
 nav{position:sticky;top:0;z-index:500;background:var(--nav-bg);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 20px;transition:background .3s,border-color .3s}
-.nav-inner{max-width:1160px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px}
+.nav-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px}
 .nav-logo{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none}
 .nav-logo img{width:38px;height:38px;border-radius:10px;object-fit:cover}
-.logo-text{font-size:17px;font-weight:700;color:var(--text)}
+.logo-text{font-size:17px;font-weight:700;color:var(--text);white-space:nowrap}
 [data-theme=light] .logo-text{color:#1a2a4a}
 .logo-text span{color:var(--gold)}
 .nav-right{display:flex;align-items:center;gap:6px}
 .nav-links{display:flex;gap:2px;list-style:none}
-.nav-links a{text-decoration:none;color:var(--text2);font-size:13.5px;font-weight:500;padding:6px 13px;border-radius:8px;transition:all .18s;cursor:pointer}
+.nav-links a{white-space:nowrap;text-decoration:none;color:var(--text2);font-size:13.5px;font-weight:500;padding:6px 11px;border-radius:8px;transition:all .18s;cursor:pointer}
 [data-theme=light] .nav-links a{color:#2a2a4a}
 [data-theme=light] .nav-links a:hover,[data-theme=light] .nav-links a.active{background:#eef2fa;color:#1a2a4a}
 .nav-links a:hover,.nav-links a.active{background:var(--blue-light);color:var(--blue-mid)}
@@ -148,6 +148,15 @@ nav{position:sticky;top:0;z-index:500;background:var(--nav-bg);backdrop-filter:b
 .icon-btn:hover{border-color:var(--gold);background:var(--gold-muted)}
 .hamburger{display:none;background:none;border:none;cursor:pointer;flex-direction:column;gap:5px;padding:4px}
 .hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:.2s}
+
+/* Nav is full with the setlist badge + language + Christmas + theme buttons, so the menu collapses earlier than the phone layout */
+@media(max-width:1240px){
+  .nav-links{display:none;flex-direction:column;position:absolute;top:64px;left:0;right:0;background:var(--nav-bg);border-bottom:1px solid var(--border);padding:10px 20px;gap:2px;z-index:499}
+  .nav-links.open{display:flex}
+  .hamburger{display:flex}
+}
+
+@media(max-width:600px){.logo-text{white-space:normal}}
 
 /* PAGES */
 .page{display:none}.page.active{display:block}
@@ -3914,7 +3923,7 @@ function renderSotd(){
   // Christmas week: pick from the Christmas category when there is one
   let pool=SONGS, festive=false;
   if(xmasEnabled() && now.getMonth()===11 && now.getDate()<=26){
-    const xs=SONGS.filter(s=>(s.categories||[]).includes('krishtlindje'));
+    const xs=SONGS.filter(_isXmasSong);
     if(xs.length){ pool=xs; festive=true; }
   }
   const song=pool[doy%pool.length];
@@ -4065,6 +4074,12 @@ function xmasEnabled(){
   try{ return localStorage.getItem('aa-xmas-off')!=='1'; }catch(e){ return true; }
 }
 let _xmasShown=false;
+// A Christmas song = tagged "krishtlindje" in admin, or the title says so (covers songs uploaded without the tag)
+function _isXmasSong(s){
+  if((s.categories||[]).includes('krishtlindje')) return true;
+  const t=((s.title||'')+' '+(s.original||'')).toLowerCase();
+  return /krishtlind|christmas|betlehem|bethlehem|lindja e krishtit/.test(t);
+}
 const _xmasSnow={ready:false,running:false,visible:false,raf:0,rz:0,last:0,t:0,w:0,h:0,dpr:1,flakes:[],cv:null,ctx:null,reduce:false};
 
 function _xmasGreeting(sq){
@@ -4189,7 +4204,7 @@ function renderXmas(){
   _xmasShown=false;
   const sec=document.getElementById('xmasSection'), grid=document.getElementById('xmasGrid');
   if(sec&&grid){
-    const songs=on?SONGS.filter(s=>(s.categories||[]).includes('krishtlindje')).slice(0,10):[];
+    const songs=on?SONGS.filter(_isXmasSong).slice(0,10):[];
     if(songs.length){
       grid.innerHTML='';
       songs.forEach(s=>grid.appendChild(buildCard(s)));
