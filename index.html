@@ -163,6 +163,28 @@ nav{position:sticky;top:0;z-index:500;background:var(--nav-bg);backdrop-filter:b
 .hero h1 span{color:var(--gold-l)}
 .hero-tagline{font-size:clamp(.95rem,2.5vw,1.15rem);color:rgba(255,255,255,0.7);margin-bottom:6px}
 .hero-sub{font-size:13.5px;color:rgba(255,255,255,0.45);max-width:500px;margin:0 auto 34px}
+/* ── CHRISTMAS MODE — switches on by itself Dec 1 – Jan 6, nav button turns it off ── */
+#xmasSnow{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#xmasLights{display:none;position:absolute;top:0;left:0;right:0;height:28px;z-index:3;pointer-events:none;overflow:hidden}
+#xmasBanner{display:none}
+.xmas #xmasSnow{display:block}
+.xmas #xmasLights{display:block}
+.xmas #xmasBanner{display:flex;align-items:center;justify-content:center;width:fit-content;max-width:100%;margin:0 auto 18px;padding:6px 16px;border-radius:100px;font-size:12.5px;font-weight:600;color:#fff;line-height:1.4;background:linear-gradient(135deg,rgba(178,34,34,.55),rgba(24,110,64,.5));border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px)}
+.xmas .hero-sub{margin-bottom:16px}
+.xmas .hero-overlay{background:radial-gradient(ellipse at 12% 0%,rgba(178,34,34,.30),transparent 55%),radial-gradient(ellipse at 88% 8%,rgba(24,120,70,.26),transparent 55%),linear-gradient(to bottom,rgba(10,18,40,0.72) 0%,rgba(10,18,40,0.85) 60%,rgba(10,18,40,0.92) 100%)}
+#xmasLights svg{position:absolute;left:0;top:0}
+#xmasLights i{position:absolute;width:6px;height:10px;border-radius:50% 50% 55% 55%/35% 35% 65% 65%;background:var(--c);box-shadow:0 0 9px 2px var(--c);animation:xmasTwinkle 2.4s ease-in-out infinite}
+@keyframes xmasTwinkle{0%,100%{opacity:1}50%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){#xmasLights i{animation:none}}
+#xmasBtn{display:none}
+/* Song of the Day in Christmas dress: red/green wash, gold border, a gift ribbon and twinkling star */
+#sotdInner.festive{border-color:rgba(201,151,58,.55);background:linear-gradient(135deg,rgba(178,34,34,.13),rgba(24,110,64,.13))}
+#sotdInner.festive::before{content:'🎁';position:absolute;top:8px;right:12px;font-size:18px;z-index:1;pointer-events:none}
+#sotdInner.festive::after{content:'✦';position:absolute;top:10px;left:44%;font-size:12px;color:var(--gold-l);opacity:.8;animation:xmasTwinkle 2.4s ease-in-out infinite;pointer-events:none}
+#sotdInner.festive #sotdKey{background:linear-gradient(135deg,#8B1A1A,#186e40)}
+@media(prefers-reduced-motion:reduce){#sotdInner.festive::after{animation:none}}
+
+
 .search-outer{max-width:540px;margin:0 auto;position:relative;width:100%}
 .search-wrap{display:flex;position:relative;z-index:9999}
 .search-wrap input{width:100%;padding:14px 54px 14px 22px;border-radius:100px;border:2px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.12);color:#fff;font-family:'Poppins',sans-serif;font-size:14px;outline:none;transition:border-color .2s,background .2s}
@@ -936,6 +958,7 @@ footer{background:#07090F;color:rgba(255,255,255,0.55);padding:44px 24px 26px}
         <button class="lang-btn active" id="langSQ" onclick="setLang('sq')">SQ</button>
         <button class="lang-btn" id="langEN" onclick="setLang('en')">EN</button>
       </div>
+      <button class="icon-btn" id="xmasBtn" onclick="toggleXmas()" title="Krishtlindje / Christmas" aria-label="Christmas mode">🎄</button>
       <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Tema">🌙</button>
       <button class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')">
         <span></span><span></span><span></span>
@@ -948,11 +971,14 @@ footer{background:#07090F;color:rgba(255,255,255,0.55);padding:44px 24px 26px}
   <section class="hero">
     <div class="hero-bg-canvas" id="heroBgCanvas"><div class="hero-stars"></div><div class="hero-waves"><div class="hero-wave"></div></div></div>
     <div class="hero-overlay"></div>
+    <canvas id="xmasSnow" aria-hidden="true"></canvas>
+    <div id="xmasLights" aria-hidden="true"></div>
     <div class="hero-content">
       <div class="hero-badge">🎵 Biblioteka Shqipe e Adhurimit</div>
       <h1>Adhurojmë <span>Së Bashku</span></h1>
       <p class="hero-tagline">Arkiva e këngëve të adhurimit në shqip</p>
       <p class="hero-sub">Një bibliotekë falas për muzikantët dhe ekipet e adhurimit në territoret shqipfolëse.</p>
+      <div id="xmasBanner"></div>
       <!-- Stats row -->
       <div style="display:flex;gap:20px;justify-content:center;margin:14px 0;flex-wrap:wrap" id="heroStats">
         <div style="display:flex;align-items:center;gap:7px;background:rgba(255,255,255,0.1);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.15);border-radius:100px;padding:6px 16px">
@@ -1008,6 +1034,14 @@ footer{background:#07090F;color:rgba(255,255,255,0.55);padding:44px 24px 26px}
         <!-- CTA -->
         <button id="sotdBtn" class="btn btn-primary btn-sm" onclick="" style="flex-shrink:0;white-space:nowrap" data-sq="Hap Këngën →" data-en="Open Song →">Hap Këngën →</button>
       </div>
+    </div>
+  </section>
+
+  <!-- Christmas songs — only shown in season, filled from the "krishtlindje" category -->
+  <section class="section" id="xmasSection" style="display:none;background:linear-gradient(180deg,rgba(178,34,34,0.06),rgba(24,110,64,0.06))">
+    <div class="section-inner">
+      <div class="section-hdr"><h2 class="section-title" id="xmasTitle">🎄 Këngë Krishtlindjesh</h2><span class="see-all" onclick="filterByCategory('krishtlindje')" id="xmasSeeAll">Shiko të gjitha →</span></div>
+      <div class="songs-grid" id="xmasGrid"></div>
     </div>
   </section>
 
@@ -3877,7 +3911,13 @@ function renderSotd(){
   const now=new Date();
   const start=new Date(now.getFullYear(),0,1);
   const doy=Math.floor((now-start)/86400000);
-  const song=SONGS[doy%SONGS.length];
+  // Christmas week: pick from the Christmas category when there is one
+  let pool=SONGS, festive=false;
+  if(xmasEnabled() && now.getMonth()===11 && now.getDate()<=26){
+    const xs=SONGS.filter(s=>(s.categories||[]).includes('krishtlindje'));
+    if(xs.length){ pool=xs; festive=true; }
+  }
+  const song=pool[doy%pool.length];
   if(!song){ sec.style.display='none'; return; }
   // Populate
   const thumb=document.getElementById('sotdThumb');
@@ -3886,7 +3926,9 @@ function renderSotd(){
   const keyEl=document.getElementById('sotdKey');
   const btn=document.getElementById('sotdBtn');
   const label=document.getElementById('sotdLabel');
-  if(label){ label.textContent=sq?'🌟 Kënga e Ditës':'🌟 Song of the Day'; }
+  if(label){ label.textContent=festive?(sq?'🎄 Kënga e Krishtlindjes':'🎄 Christmas Song of the Day'):(sq?'🌟 Kënga e Ditës':'🌟 Song of the Day'); }
+  const inner=document.getElementById('sotdInner');
+  if(inner) inner.classList.toggle('festive',festive);
   if(titleEl) titleEl.textContent=song.title;
   if(artistEl) artistEl.textContent=song.artist;
   if(keyEl) keyEl.textContent=song.key;
@@ -4005,6 +4047,174 @@ function toggleTheme(){
   try{ localStorage.setItem('aa-theme',isDark?'light':'dark'); }catch(e){ console.warn('toggleTheme save failed:',e); }
 }
 (()=>{const s=localStorage.getItem('aa-theme');if(s==='dark'){document.documentElement.setAttribute('data-theme','dark');document.getElementById('themeBtn').innerHTML='<span style="font-size:15px">☀</span>';}})();
+
+// ═══════════════════════════════════════════════════════
+//  CHRISTMAS MODE
+//  Runs by itself from Dec 1 to Jan 6. The 🎄 button in the nav turns it off
+//  (remembered per device). Add ?xmas=1 to the URL to preview it out of season.
+//  NOTE: nothing in this block may touch currentLang at load time — it is declared further down.
+// ═══════════════════════════════════════════════════════
+function xmasInSeason(){
+  try{ if(new URLSearchParams(location.search).get('xmas')==='1') return true; }catch(e){}
+  const d=new Date(), m=d.getMonth();
+  return m===11 || (m===0 && d.getDate()<=6);
+}
+function xmasEnabled(){
+  if(window._xmasOverride!==undefined) return window._xmasOverride;
+  if(!xmasInSeason()) return false;
+  try{ return localStorage.getItem('aa-xmas-off')!=='1'; }catch(e){ return true; }
+}
+let _xmasShown=false;
+const _xmasSnow={ready:false,running:false,visible:false,raf:0,rz:0,last:0,t:0,w:0,h:0,dpr:1,flakes:[],cv:null,ctx:null,reduce:false};
+
+function _xmasGreeting(sq){
+  const now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  if(m===0) return sq?`✨ Gëzuar Krishtlindjet dhe Vitin e Ri ${y}!`:`✨ Merry Christmas and a Happy New Year ${y}!`;
+  const today=new Date(y,m,now.getDate()), diff=Math.round((new Date(y,11,25)-today)/86400000);
+  if(diff>0){
+    return sq
+      ? `🎄 Gëzuar Krishtlindjet! ${diff===1?'Mbetet 1 ditë':'Mbeten '+diff+' ditë'} deri në Krishtlindje`
+      : `🎄 Merry Christmas! ${diff===1?'1 day':diff+' days'} to go`;
+  }
+  if(diff===0) return sq?'🌟 Sot është Krishtlindja — Gëzuar Krishtlindjet!':'🌟 It is Christmas Day — Merry Christmas!';
+  return sq?`✨ Gëzuar Krishtlindjet dhe Vitin e Ri ${y+1}!`:`✨ Merry Christmas and a Happy New Year ${y+1}!`;
+}
+
+// Fairy lights along the top of the hero: one wire per swag, bulbs hanging on the curve
+function _xmasBuildLights(){
+  const el=document.getElementById('xmasLights');
+  if(!el||!el.parentElement) return;
+  const w=Math.round(el.parentElement.clientWidth);
+  if(!w||el.dataset.w===String(w)) return;
+  el.dataset.w=String(w);
+  const swags=Math.max(2,Math.round(w/230)), sw=w/swags, depth=9;
+  const cols=['#ff4b4b','#ffd45a','#3ddc84','#5ab0ff'];
+  let path='', bulbs='', n=0;
+  for(let s=0;s<swags;s++){
+    const x0=s*sw, x1=x0+sw;
+    path+=`M${x0.toFixed(1)} 2Q${((x0+x1)/2).toFixed(1)} ${2+2*depth} ${x1.toFixed(1)} 2`;
+    const k=Math.max(3,Math.round(sw/46));
+    for(let j=0;j<k;j++){
+      const t=(j+0.5)/k, x=x0+t*sw, y=2+4*depth*t*(1-t);
+      bulbs+=`<i style="left:${(x-3).toFixed(1)}px;top:${y.toFixed(1)}px;--c:${cols[n%4]};animation-delay:${((n*0.37)%2.4).toFixed(2)}s"></i>`;
+      n++;
+    }
+  }
+  el.innerHTML=`<svg width="${w}" height="28" aria-hidden="true"><path d="${path}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1"/></svg>`+bulbs;
+}
+
+// Cheap, language-free part: html class, nav button, lights. Safe to call at load.
+function _xmasApplyClass(){
+  const on=xmasEnabled();
+  document.documentElement.classList.toggle('xmas',on);
+  const btn=document.getElementById('xmasBtn');
+  if(btn){
+    btn.style.display=(xmasInSeason()||window._xmasOverride!==undefined)?'flex':'none';
+    btn.style.opacity=on?'1':'.45';
+  }
+  if(on) _xmasBuildLights();
+}
+
+function _xmasDraw(){
+  const S=_xmasSnow, ctx=S.ctx;
+  if(!ctx) return;
+  ctx.clearRect(0,0,S.w,S.h);
+  for(const f of S.flakes){
+    ctx.fillStyle='rgba(255,255,255,'+(0.35+f.r/3*0.5).toFixed(2)+')';
+    ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.2832); ctx.fill();
+  }
+}
+function _xmasFrame(ts){
+  const S=_xmasSnow;
+  S.raf=0;
+  const pm=document.getElementById('performanceMode');
+  // Stop quietly when the hero is off screen, the tab is hidden, the mode is off or Performance Mode is open
+  if(document.hidden||!S.visible||!document.documentElement.classList.contains('xmas')||(pm&&pm.style.display!=='none')){ S.running=false; return; }
+  const dt=S.last?Math.min((ts-S.last)/1000,0.05):0.016;
+  S.last=ts; S.t+=dt;
+  for(const f of S.flakes){
+    f.y+=f.vy*dt;
+    f.x+=Math.sin(S.t*f.sw+f.ph)*12*dt;
+    if(f.y>S.h+4){ f.y=-4; f.x=Math.random()*S.w; }
+    else if(f.x<-4) f.x=S.w+4;
+    else if(f.x>S.w+4) f.x=-4;
+  }
+  _xmasDraw();
+  S.raf=requestAnimationFrame(_xmasFrame);
+}
+function _xmasSnowStart(){
+  const S=_xmasSnow;
+  if(!S.ready||S.running||S.reduce) return;
+  if(!S.visible||document.hidden||!document.documentElement.classList.contains('xmas')) return;
+  S.running=true; S.last=0;
+  S.raf=requestAnimationFrame(_xmasFrame);
+}
+function _xmasInitSnow(){
+  const S=_xmasSnow, cv=document.getElementById('xmasSnow');
+  if(!cv||S.ready) return;
+  const ctx=cv.getContext&&cv.getContext('2d');
+  if(!ctx) return;
+  const hero=cv.parentElement;
+  S.cv=cv; S.ctx=ctx; S.ready=true;
+  S.reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const seed=()=>{
+    S.dpr=Math.min(window.devicePixelRatio||1,2);
+    S.w=hero.clientWidth; S.h=hero.clientHeight;
+    if(!S.w||!S.h) return;
+    cv.width=Math.round(S.w*S.dpr); cv.height=Math.round(S.h*S.dpr);
+    ctx.setTransform(S.dpr,0,0,S.dpr,0,0);
+    const n=Math.round(Math.min(80,Math.max(26,S.w/18)));
+    S.flakes=[];
+    for(let i=0;i<n;i++){
+      const r=0.8+Math.random()*2.2;
+      S.flakes.push({x:Math.random()*S.w,y:Math.random()*S.h,r,vy:18+r*10+Math.random()*8,ph:Math.random()*6.28,sw:0.4+Math.random()*0.8});
+    }
+    _xmasDraw(); // with reduced motion this single frame is all there is: static snow
+  };
+  if('ResizeObserver' in window){
+    new ResizeObserver(()=>{ cancelAnimationFrame(S.rz); S.rz=requestAnimationFrame(()=>{ seed(); _xmasBuildLights(); }); }).observe(hero);
+  } else { seed(); }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(es=>{ S.visible=es[0].isIntersecting; if(S.visible) _xmasSnowStart(); }).observe(hero);
+  } else { S.visible=true; }
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) _xmasSnowStart(); });
+}
+
+// Language-aware part: banner text + Christmas songs section. Called from _renderHomeImpl.
+function renderXmas(){
+  _xmasApplyClass();
+  const sq=currentLang==='sq', on=xmasEnabled();
+  const b=document.getElementById('xmasBanner');
+  if(b&&on) b.textContent=_xmasGreeting(sq);
+  _xmasShown=false;
+  const sec=document.getElementById('xmasSection'), grid=document.getElementById('xmasGrid');
+  if(sec&&grid){
+    const songs=on?SONGS.filter(s=>(s.categories||[]).includes('krishtlindje')).slice(0,10):[];
+    if(songs.length){
+      grid.innerHTML='';
+      songs.forEach(s=>grid.appendChild(buildCard(s)));
+      document.getElementById('xmasTitle').textContent=sq?'🎄 Këngë Krishtlindjesh':'🎄 Christmas Songs';
+      document.getElementById('xmasSeeAll').textContent=sq?'Shiko të gjitha →':'View all →';
+      sec.style.display='block';
+      _xmasShown=true;
+    } else sec.style.display='none';
+  }
+  _xmasSnowStart();
+}
+
+function toggleXmas(){
+  const turnOff=xmasEnabled();
+  window._xmasOverride=!turnOff;
+  try{ turnOff?localStorage.setItem('aa-xmas-off','1'):localStorage.removeItem('aa-xmas-off'); }catch(e){}
+  renderXmas();
+  renderHome();
+  const sq=currentLang==='sq';
+  showToast(turnOff?(sq?'Tema e Krishtlindjes u fik':'Christmas theme off'):(sq?'🎄 Gëzuar Krishtlindjet!':'🎄 Merry Christmas!'),'success');
+}
+
+_xmasApplyClass();
+_xmasInitSnow();
+
 
 // ═══════════════════════════════════════════════════════
 //  AUTOCOMPLETE
@@ -4143,6 +4353,9 @@ async function _renderHomeImpl(){
   if(topGrid) topGrid.innerHTML='';
   if(topVGrid) topVGrid.innerHTML='';
 
+  // Christmas mode first, so the category loop below knows whether to skip its own copy
+  renderXmas();
+
   // Song of the Day
   renderSotd();
 
@@ -4182,6 +4395,7 @@ async function _renderHomeImpl(){
   if(catContainer){
     catContainer.innerHTML='';
     HOME_CATEGORIES.forEach((cat,i) => {
+      if(cat.key==='krishtlindje' && _xmasShown) return; // already shown in the festive section up top
       const songs = SONGS.filter(s=>(s.categories||[]).includes(cat.key)).slice(0,10);
       if(!songs.length) return;
       const bg = i%2===0 ? 'var(--bg)' : 'var(--bg2)';
