@@ -195,6 +195,14 @@ nav{position:sticky;top:0;z-index:500;background:var(--nav-bg);backdrop-filter:b
 .pp-col{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%}
 .pp-main{flex:2.6 1 0}
 .pp-side{flex:1 1 0;min-width:230px}
+.pp-strip{touch-action:pan-x;-webkit-overflow-scrolling:touch;position:relative;display:flex;gap:8px;margin-top:12px;overflow-x:auto;overflow-y:hidden;flex:none;padding-bottom:6px;scrollbar-width:thin}
+.pp-th{flex:none;width:156px;height:64px;border-radius:9px;border:1.5px solid rgba(128,140,170,.35);background:#1a1f2c;color:#d5dbeb;padding:6px 9px;cursor:pointer;text-align:left;font:500 11px/1.3 'Poppins',sans-serif;overflow:hidden}
+.pp-th:hover{border-color:#9db4e8}
+.pp-th b{display:block;color:#9db4e8;font-size:10px;letter-spacing:.04em;margin-bottom:2px;white-space:nowrap}
+.pp-th span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pp-th.cur{border-color:var(--gold);background:#2b2514}
+.pp-th.cur b{color:#f5cf7a}
+.pp-th.past{opacity:.5}
 .pp-nav{display:flex;gap:8px;margin-top:14px;flex:none}
 .pp-nav button{flex:1;height:54px;font-size:22px;font-weight:700;border-radius:12px;border:1.5px solid rgba(128,140,170,.45);background:rgba(128,140,170,.16);color:#fff;cursor:pointer;font-family:inherit}
 .pp-nav button:hover{border-color:var(--gold)}
@@ -1336,6 +1344,7 @@ footer{background:#07090F;color:rgba(255,255,255,0.55);padding:44px 24px 26px}
     <div class="pp-col pp-main">
       <div class="pp-label" id="ppNowLbl">NOW</div>
       <div class="pp-screen" id="ppNow" data-theme="black"><div class="pp-stage" id="ppNowStage"><div class="pp-text" id="ppNowText"></div></div></div>
+      <div class="pp-strip" id="ppStrip"></div>
     </div>
     <div class="pp-col pp-side">
       <div class="pp-label" id="ppNextLbl">NEXT</div>
@@ -4400,7 +4409,7 @@ function _projBuildSlides(){
       if(!lines.length) return;
       // Even split: 6 lines at max 4 becomes 3+3, not 4+2
       const parts=Math.ceil(lines.length/max), size=Math.ceil(lines.length/parts);
-      for(let k=0;k<lines.length;k+=size) slides.push({type:'lyrics',si,secIdx,from:k,lines:lines.slice(k,k+size)});
+      for(let k=0;k<lines.length;k+=size) slides.push({type:'lyrics',si,secIdx,label:String(sec.label||'').slice(0,14),from:k,lines:lines.slice(k,k+size)});
     });
   });
   slides.push({type:'end',si:_proj.items.length-1});
@@ -4499,6 +4508,7 @@ function projFullscreen(){
 }
 
 function _projCmd(k){
+  if(/^[1-9]$/.test(k)) return projGoNth(Number(k)-1);
   const map={ArrowRight:()=>projStep(1),ArrowDown:()=>projStep(1),PageDown:()=>projStep(1),' ':()=>projStep(1),Enter:()=>projStep(1),
     ArrowLeft:()=>projStep(-1),ArrowUp:()=>projStep(-1),PageUp:()=>projStep(-1),Backspace:()=>projStep(-1),
     Home:()=>{_proj.i=0;_projRender();},End:()=>{_proj.i=_proj.slides.length-1;_projRender();},
@@ -4557,12 +4567,49 @@ function _projSetLinked(on){
   const pj=document.getElementById('projector'); if(pj) pj.classList.toggle('presenter',_projIsPresenter());
   if(_proj.open) _projRender();
 }
+// Filmstrip of the current song's slides: click any one to jump straight to it
+function _projStripRender(sl){
+  const strip=document.getElementById('ppStrip'); if(!strip) return;
+  strip.textContent='';
+  const sq=currentLang==='sq';
+  let cur=null;
+  _proj.slides.forEach((x,idx)=>{
+    if(x.si!==sl.si||x.type==='end') return;
+    const b=document.createElement('button'); b.type='button';
+    b.className='pp-th'+(idx===_proj.i?' cur':(idx<_proj.i?' past':''));
+    const h=document.createElement('b'), t=document.createElement('span');
+    if(x.type==='title'){ h.textContent='♪ '+(sq?'Titulli':'Title'); t.textContent=x.title; }
+    else {
+      const same=_proj.slides.filter(y=>y.si===x.si&&y.type==='lyrics'&&y.secIdx===x.secIdx);
+      h.textContent=(x.label||(sq?'Pjesa':'Part'))+(same.length>1?' · '+(same.indexOf(x)+1)+'/'+same.length:'');
+      const first=x.lines[0]; t.textContent=first?first.sq:'';
+    }
+    b.appendChild(h); b.appendChild(t);
+    b.onclick=()=>projGo(idx);
+    strip.appendChild(b);
+    if(idx===_proj.i) cur=b;
+  });
+  if(cur) strip.scrollLeft=cur.offsetLeft-strip.clientWidth/2+cur.offsetWidth/2;
+}
+function projGo(i){
+  const j=Math.max(0,Math.min(_proj.slides.length-1,i));
+  _proj.i=j; _proj.blank=false;
+  document.getElementById('projector').classList.remove('blank');
+  _projRender();
+}
+function projGoNth(n){
+  const cur=_proj.slides[_proj.i]; if(!cur) return false;
+  const list=[]; _proj.slides.forEach((x,idx)=>{ if(x.si===cur.si&&x.type==='lyrics') list.push(idx); });
+  if(n<list.length){ projGo(list[n]); return true; }
+  return false;
+}
 function _projPresenterFit(){
   const pp=document.getElementById('projPresenter'); if(!pp) return;
   pp.querySelectorAll('.pp-col').forEach(c=>{
     const scr=c.querySelector('.pp-screen'), lbl=c.querySelector('.pp-label'), stage=c.querySelector('.pp-stage'); if(!scr) return;
     const side=c.classList.contains('pp-side')&&_proj.items.length>1&&c.clientWidth>=300&&window.innerWidth>800;
-    const aw=c.clientWidth, ah=(c.clientHeight-lbl.offsetHeight-10)*(side?0.62:1);
+    const strip=c.querySelector('.pp-strip');
+    const aw=c.clientWidth, ah=(c.clientHeight-lbl.offsetHeight-10-(strip?strip.offsetHeight+12:0))*(side?0.62:1);
     const w=Math.max(60,Math.min(aw,ah*16/9)), h=w*9/16;
     scr.style.width=w+'px'; scr.style.height=h+'px';
     stage.style.padding=(h*0.05)+'px '+(w*0.06)+'px';
@@ -4590,6 +4637,7 @@ function _projPresenterRender(){
     else t+=' · '+(sq?'fundi':'end');
     nxL.textContent=t;
   }
+  _projStripRender(sl);
   const list=document.getElementById('ppList');
   if(list){
     list.textContent='';
