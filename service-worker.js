@@ -1,6 +1,6 @@
 // Adhurojmë Së Bashku — Service Worker v10
 // Caches the app shell for offline use and fast repeat loads.
-const CACHE_NAME = 'asb-v12';
+const CACHE_NAME = 'asb-v13';
 const SHELL = [
   './',
   './index.html',
