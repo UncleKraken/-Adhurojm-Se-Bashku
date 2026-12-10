@@ -158,6 +158,34 @@ nav{position:sticky;top:0;z-index:500;background:var(--nav-bg);backdrop-filter:b
 
 @media(max-width:600px){.logo-text{white-space:normal}}
 
+/* ── PROJECTOR MODE: big lyrics for the congregation screen ── */
+#projector{display:none;position:fixed;inset:0;z-index:10000;background:var(--pj-bg);color:var(--pj-fg);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+#projector[data-theme=black]{--pj-bg:#000;--pj-fg:#fff;--pj-sub:#9db4e8;--pj-hud:rgba(30,30,34,.92)}
+#projector[data-theme=navy]{--pj-bg:#0b1a3a;--pj-fg:#fff;--pj-sub:#a9c0f0;--pj-hud:rgba(8,16,36,.92)}
+#projector[data-theme=white]{--pj-bg:#fff;--pj-fg:#111;--pj-sub:#4a5f8a;--pj-hud:rgba(235,238,245,.95)}
+#projector.blank{background:#000}
+#projector.blank #projStage{visibility:hidden}
+#projector:not(.hud){cursor:none}
+#projStage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:5vh 6vw}
+#projText{width:100%;text-align:center;font-family:'Poppins',sans-serif;font-weight:600;line-height:1.28;overflow-wrap:anywhere}
+.proj-pair{margin-bottom:.45em}
+.proj-pair:last-child{margin-bottom:0}
+.proj-en{font-size:.62em;font-weight:500;font-style:italic;color:var(--pj-sub);line-height:1.25;margin-top:.12em}
+.proj-title{font-weight:800}
+.proj-sub{font-size:.5em;font-weight:500;color:var(--pj-sub);margin-top:.4em}
+#projHud{position:absolute;left:0;right:0;top:0;padding:10px 14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--pj-hud);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .25s;font-family:'Poppins',sans-serif;z-index:2}
+#projector.hud #projHud{opacity:1;pointer-events:auto}
+.proj-btn{min-width:38px;height:36px;padding:0 11px;border-radius:9px;border:1.5px solid rgba(128,140,170,.45);background:rgba(128,140,170,.16);color:var(--pj-fg);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.proj-btn:hover{border-color:var(--gold);background:rgba(201,151,58,.22)}
+.proj-btn.on{background:var(--gold);color:#1a2a4a;border-color:var(--gold)}
+#projInfo{font-size:12px;color:var(--pj-fg);opacity:.85;margin:0 6px;flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#projector.out #projHud,#projector.out #projHelp{display:none}
+#projector.out{cursor:none}
+@media(pointer:coarse){#projOutBtn{display:none}}
+#projHelp{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font:500 11px 'Poppins',sans-serif;color:var(--pj-fg);opacity:0;transition:opacity .25s;pointer-events:none;background:var(--pj-hud);padding:6px 14px;border-radius:100px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#projector.hud #projHelp{opacity:.8}
+@media(max-width:600px){#projHelp{display:none}.proj-btn{min-width:34px;height:34px;padding:0 8px}}
+
 /* PAGES */
 .page{display:none}.page.active{display:block}
 
@@ -937,6 +965,27 @@ footer{background:#07090F;color:rgba(255,255,255,0.55);padding:44px 24px 26px}
 .print-credit{ display:none; }
 
 </style>
+<style>
+/* ── Service planner ── */
+.svc-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:16px;overflow:hidden}
+.svc-box>summary{list-style:none;cursor:pointer;padding:14px 20px;font-weight:700;font-size:14px;color:var(--text);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.svc-box>summary::-webkit-details-marker{display:none}
+.svc-badge{font-size:10px;font-weight:700;border-radius:100px;padding:2px 9px;background:var(--blue-light);color:var(--blue-mid)}
+.svc-body{padding:0 20px 18px;display:grid;gap:10px}
+.svc-row{display:flex;gap:10px;flex-wrap:wrap}
+.svc-in{flex:1;min-width:150px;padding:9px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-family:'Poppins',sans-serif;font-size:13px;outline:none}
+.svc-lbl{font-size:11px;font-weight:600;color:var(--text3);margin-bottom:4px;display:block}
+.svc-mini{padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-family:'Poppins',sans-serif;font-size:11px;outline:none}
+.svc-item{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.svc-num{font-size:20px;font-weight:800;color:var(--text3);min-width:30px;text-align:center}
+.svc-key{display:inline-block;background:var(--blue-mid);color:#fff;font-size:12px;font-weight:700;border-radius:100px;padding:2px 11px}
+.svc-lead{font-size:12px;color:var(--text2);margin-top:4px}
+.svc-note{font-size:12px;color:var(--text3);margin-top:4px;font-style:italic}
+.svc-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.svc-chip{background:var(--bg3);border-radius:100px;padding:5px 14px;font-size:12px;font-weight:600;color:var(--text2)}
+.svc-warn{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);border-radius:12px;padding:10px 14px;font-size:12px;color:var(--text2);margin-bottom:14px}
+@media(max-width:600px){.svc-item{padding:12px}.svc-num{min-width:22px;font-size:16px}}
+</style>
 
 </head>
 <body>
@@ -1172,6 +1221,19 @@ footer{background:#07090F;color:rgba(255,255,255,0.55);padding:44px 24px 26px}
 </div>
 
 <!-- ═══════ SETLIST ═══════ -->
+<!-- ═══════ SERVICE (team view) ═══════ -->
+<div class="page" id="page-service">
+  <div class="page-hero" style="background:linear-gradient(135deg,#1a2a4a,#2c4074)">
+    <h1 id="svcHeroTitle">👥 Shërbimi</h1>
+    <p id="svcHeroSub"></p>
+  </div>
+  <section class="section">
+    <div class="section-inner" style="max-width:820px">
+      <div id="svcPageBody"></div>
+    </div>
+  </section>
+</div>
+
 <div class="page" id="page-setlist">
   <div class="page-hero" style="background:linear-gradient(135deg,#1a2a4a,#2c4074)">
     <h1 data-sq="📋 Setlista" data-en="📋 Setlist">📋 Setlista</h1>
@@ -1200,6 +1262,9 @@ footer{background:#07090F;color:rgba(255,255,255,0.55);padding:44px 24px 26px}
         <div id="setlistStats" style="display:flex;gap:16px;font-size:12px;color:var(--text3)"></div>
       </div>
 
+      <!-- Service planner panel (rendered by renderSvcPanel) -->
+      <div id="svcPanel"></div>
+
       <!-- Search to add -->
       <div style="position:relative;margin-bottom:16px">
         <input type="text" id="setlistSearch" placeholder="🔍 Kërko këngë për të shtuar në setlistë..." autocomplete="new-password"
@@ -1224,9 +1289,34 @@ footer{background:#07090F;color:rgba(255,255,255,0.55);padding:44px 24px 26px}
         <button class="btn btn-primary" onclick="startPerformanceMode()" style="padding:12px 32px;font-size:15px">
           🎤 Fillo Shërbimin →
         </button>
+        <button class="btn btn-outline" onclick="projOpenSetlist()" style="padding:12px 28px;font-size:15px">
+          📽 Projekto Setlistën
+        </button>
       </div>
     </div>
   </section>
+</div>
+
+<!-- Projector Mode overlay — congregation lyrics screen -->
+<div id="projector" data-theme="black" role="dialog" aria-label="Projector" aria-hidden="true">
+  <div id="projStage"><div id="projText"></div></div>
+  <div id="projHud">
+    <button class="proj-btn" onclick="projClose()" title="Esc">✕</button>
+    <div id="projInfo"></div>
+    <button class="proj-btn" id="projPrevSong" onclick="projSong(-1)" title="P">⏮</button>
+    <button class="proj-btn" onclick="projStep(-1)" title="←">◀</button>
+    <button class="proj-btn" onclick="projStep(1)" title="→">▶</button>
+    <button class="proj-btn" id="projNextSong" onclick="projSong(1)" title="N">⏭</button>
+    <button class="proj-btn" id="projLangBtn" onclick="projCycleLang()" title="L">SQ</button>
+    <button class="proj-btn" onclick="projFont(-1)" title="−">A−</button>
+    <button class="proj-btn" onclick="projFont(1)" title="+">A+</button>
+    <button class="proj-btn" id="projLinesBtn" onclick="projCycleLines()" title="[ ]">4</button>
+    <button class="proj-btn" onclick="projCycleTheme()" title="T">🌓</button>
+    <button class="proj-btn" id="projBlankBtn" onclick="projToggleBlank()" title="B">⬛</button>
+    <button class="proj-btn" id="projOutBtn" onclick="projOpenOutput()" title="Second screen / Ekran i dytë">🖥</button>
+    <button class="proj-btn" onclick="projFullscreen()" title="F">⛶</button>
+  </div>
+  <div id="projHelp"></div>
 </div>
 
 <!-- Performance Mode Overlay — V2 -->
@@ -3772,7 +3862,12 @@ async function initData() {
   // openSong() already called pushState — we replaceState 'home' beneath it
   // so pressing back from the song returns to home rather than leaving the site.
   const _initParams = new URLSearchParams(window.location.search);
-  if(!_initParams.get('song')){
+  if(_initParams.get('service')){
+    // Team link: keep the ?service= URL on its own history entry above 'home'.
+    const _svUrl = window.location.href;
+    history.replaceState({page:'home'}, '', window.location.pathname);
+    history.pushState({page:'service'}, '', _svUrl);
+  } else if(!_initParams.get('song')){
     history.replaceState({page:'home'}, '', window.location.pathname);
   } else {
     // Insert a home entry before the song entry so back → home, not Google.
@@ -3781,6 +3876,9 @@ async function initData() {
     const _songState = {songId: Number(_initParams.get('song'))};
     history.replaceState({page:'home'}, '', window.location.pathname);
     history.pushState(_songState, '', _songUrl);
+  }
+  if(_initParams.get('service')){
+    try{ await _svcInit(_initParams.get('service'), _initParams.get('key')||''); }catch(e){ console.warn('service init',e); }
   }
 }
 
@@ -4003,6 +4101,7 @@ function showPage(page,el){
   if(page==='songs') renderLibrary();
   if(page==='favorites') renderFavoritesPage();
   if(page==='setlist'){ renderSetlist(); updateSetlistBadge(); }
+  if(page==='service') renderServicePage();
   if(page !== 'song') resetMetaTags();
   try{updateMobileNav(page);}catch(e){}
 
@@ -4229,6 +4328,280 @@ function toggleXmas(){
 
 _xmasApplyClass();
 _xmasInitSnow();
+
+// ═══════════════════════════════════════════════════════
+//  PROJECTOR MODE
+//  Full-screen lyrics for the congregation: one section per slide, text auto-fits the screen.
+//  Opens from a song page (that song) or the setlist page (the whole service).
+//  Keys: → ↓ Space PgDn next · ← ↑ PgUp back · N/P next/prev song · B blank · L language
+//        T theme · + − text size · [ ] lines per slide · F fullscreen · Esc close
+// ═══════════════════════════════════════════════════════
+const _proj={out:false,linked:false,bc:null,open:false,items:[],slides:[],i:0,lang:'sq',theme:'black',lines:4,scale:1,blank:false,hudT:0,wl:null,fs:false,prevOverflow:'',down:null};
+(function(){ try{ const v=JSON.parse(localStorage.getItem('aa_proj')||'{}'); if(v.lang) _proj.lang=v.lang; if(v.theme) _proj.theme=v.theme; if(v.lines) _proj.lines=v.lines; if(v.scale) _proj.scale=v.scale; }catch(e){} })();
+function _projSave(){ try{ localStorage.setItem('aa_proj',JSON.stringify({lang:_proj.lang,theme:_proj.theme,lines:_proj.lines,scale:_proj.scale})); }catch(e){} }
+
+function _projBuildSlides(){
+  const slides=[], max=_proj.lines;
+  _proj.items.forEach((it,si)=>{
+    const s=it.song;
+    slides.push({type:'title',si,title:s.title,sub:s.artist||'',orig:s.original||''});
+    const raw=(s.lyricsRaw&&(s.lyricsRaw[it.inst]||s.lyricsRaw.Guitar||s.lyricsRaw.Piano))||'';
+    parseLyricsText(raw).forEach((sec,secIdx)=>{
+      const lines=sec.lines.filter(l=>!l.chordOnly);
+      if(!lines.length) return;
+      // Even split: 6 lines at max 4 becomes 3+3, not 4+2
+      const parts=Math.ceil(lines.length/max), size=Math.ceil(lines.length/parts);
+      for(let k=0;k<lines.length;k+=size) slides.push({type:'lyrics',si,secIdx,from:k,lines:lines.slice(k,k+size)});
+    });
+  });
+  slides.push({type:'end',si:_proj.items.length-1});
+  _proj.slides=slides;
+}
+
+function _projFit(){
+  const stage=document.getElementById('projStage'), el=document.getElementById('projText');
+  if(!stage||!el) return;
+  const cs=getComputedStyle(stage);
+  const availH=stage.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  const sl=_proj.slides[_proj.i];
+  let hi=Math.max(16,window.innerHeight*(sl&&sl.type==='title'?0.14:0.11)*_proj.scale), lo=12;
+  const fits=px=>{ el.style.fontSize=px+'px'; return el.scrollHeight<=availH+1 && el.scrollWidth<=el.clientWidth+1; };
+  if(fits(hi)) return;
+  for(let n=0;n<11;n++){ const mid=(lo+hi)/2; if(fits(mid)) lo=mid; else hi=mid; }
+  el.style.fontSize=lo+'px';
+}
+
+function _projDraw(sl){
+  const el=document.getElementById('projText');
+  if(!sl||!el) return;
+  el.textContent='';
+  const mk=(cls,txt,parent)=>{ const d=document.createElement('div'); if(cls) d.className=cls; d.textContent=txt; (parent||el).appendChild(d); return d; };
+  if(sl.type==='lyrics'){
+    sl.lines.forEach(l=>{
+      const en=(l.en||'').replace(/^\(\s*|\s*\)$/g,'');
+      if(_proj.lang==='sq') mk('proj-pair',l.sq);
+      else if(_proj.lang==='en') mk('proj-pair',en||l.sq);
+      else { const g=mk('proj-pair','' ); g.textContent=''; mk('',l.sq,g); if(en) mk('proj-en',en,g); }
+    });
+  } else if(sl.type==='title'){
+    mk('proj-title',sl.title);
+    const sub=[sl.orig,sl.sub].filter(Boolean).join(' · ');
+    if(sub) mk('proj-sub',sub);
+  }
+  _projFit();
+}
+function _projRender(){
+  const sl=_proj.slides[_proj.i];
+  if(!sl) return;
+  _projDraw(sl);
+  // HUD info
+  const n=_proj.items.length, it=_proj.items[Math.min(sl.si,n-1)];
+  const inSong=_proj.slides.filter(x=>x.si===sl.si&&x.type!=='end'), pos=inSong.indexOf(sl)+1;
+  const info=document.getElementById('projInfo');
+  if(info) info.textContent=(sl.type==='end'?'End':(n>1?(sl.si+1)+'/'+n+' · ':'')+it.song.title+' · '+pos+'/'+inSong.length);
+  const lb=document.getElementById('projLangBtn'); if(lb) lb.textContent=_proj.lang==='both'?'SQ+EN':_proj.lang.toUpperCase();
+  const lnb=document.getElementById('projLinesBtn'); if(lnb) lnb.textContent='≡'+_proj.lines;
+  const bb=document.getElementById('projBlankBtn'); if(bb) bb.classList.toggle('on',_proj.blank);
+  const ps=document.getElementById('projPrevSong'), ns=document.getElementById('projNextSong');
+  if(ps) ps.style.display=n>1?'':'none'; if(ns) ns.style.display=n>1?'':'none';
+  _projSync();
+}
+
+function _projHud(){
+  const pj=document.getElementById('projector');
+  pj.classList.add('hud');
+  clearTimeout(_proj.hudT);
+  _proj.hudT=setTimeout(()=>pj.classList.remove('hud'),2800);
+}
+
+function projStep(d){
+  const j=Math.max(0,Math.min(_proj.slides.length-1,_proj.i+d));
+  if(j===_proj.i) return;
+  _proj.i=j; _proj.blank=false;
+  document.getElementById('projector').classList.remove('blank');
+  _projRender();
+}
+function projSong(d){
+  const cur=_proj.slides[_proj.i].si, want=Math.max(0,Math.min(_proj.items.length-1,cur+d));
+  if(want===cur&&d>0) return;
+  const j=_proj.slides.findIndex(x=>x.si===want&&x.type==='title');
+  if(j>=0){ _proj.i=j; _proj.blank=false; document.getElementById('projector').classList.remove('blank'); _projRender(); }
+}
+function projCycleLang(){ const o=['sq','en','both']; _proj.lang=o[(o.indexOf(_proj.lang)+1)%3]; _projSave(); _projRender(); }
+function projFont(d){ _proj.scale=Math.max(0.5,Math.min(1.5,Math.round((_proj.scale+d*0.1)*10)/10)); _projSave(); _projRender(); }
+function projCycleTheme(){ const o=['black','navy','white']; _proj.theme=o[(o.indexOf(_proj.theme)+1)%3]; document.getElementById('projector').dataset.theme=_proj.theme; _projSave(); _projSync(); }
+function projToggleBlank(){ _proj.blank=!_proj.blank; document.getElementById('projector').classList.toggle('blank',_proj.blank); const bb=document.getElementById('projBlankBtn'); if(bb) bb.classList.toggle('on',_proj.blank); _projSync(); }
+function projCycleLines(d){
+  const o=[2,3,4,5,6], k=o.indexOf(_proj.lines), nk=(k+(d||1)+o.length)%o.length;
+  const cur=_proj.slides[_proj.i];
+  _proj.lines=o[nk]; _projSave(); _projBuildSlides();
+  // stay on the same part of the same song
+  let j=-1;
+  if(cur.type==='lyrics') j=_proj.slides.findIndex(x=>x.type==='lyrics'&&x.si===cur.si&&x.secIdx===cur.secIdx&&x.from<=cur.from&&cur.from<x.from+x.lines.length);
+  if(j<0) j=_proj.slides.findIndex(x=>x.si===cur.si&&x.type==='title');
+  _proj.i=Math.max(0,j); _projRender();
+}
+function projFullscreen(){
+  const pj=document.getElementById('projector');
+  if(document.fullscreenElement){ document.exitFullscreen&&document.exitFullscreen(); }
+  else if(pj.requestFullscreen){ pj.requestFullscreen().then(()=>{ _proj.fs=true; }).catch(()=>{}); }
+}
+
+function _projCmd(k){
+  const map={ArrowRight:()=>projStep(1),ArrowDown:()=>projStep(1),PageDown:()=>projStep(1),' ':()=>projStep(1),Enter:()=>projStep(1),
+    ArrowLeft:()=>projStep(-1),ArrowUp:()=>projStep(-1),PageUp:()=>projStep(-1),Backspace:()=>projStep(-1),
+    Home:()=>{_proj.i=0;_projRender();},End:()=>{_proj.i=_proj.slides.length-1;_projRender();},
+    n:()=>projSong(1),N:()=>projSong(1),p:()=>projSong(-1),P:()=>projSong(-1),
+    b:projToggleBlank,B:projToggleBlank,'.':projToggleBlank,
+    l:projCycleLang,L:projCycleLang,t:projCycleTheme,T:projCycleTheme,f:projFullscreen,F:projFullscreen,
+    '+':()=>projFont(1),'=':()=>projFont(1),'-':()=>projFont(-1),'_':()=>projFont(-1),
+    ']':()=>projCycleLines(1),'[':()=>projCycleLines(-1),Escape:projClose};
+  const fn=map[k];
+  if(!fn) return false;
+  fn();
+  return true;
+}
+function _projKey(e){
+  if(!(_proj.open||_proj.out)||e.ctrlKey||e.metaKey||e.altKey) return;
+  if(_proj.out){
+    // Second-screen window: F toggles fullscreen here, every other key goes to the control window
+    if(e.key==='Escape') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if(e.key==='f'||e.key==='F') projFullscreen();
+    else if(_proj.bc) _proj.bc.postMessage({t:'cmd',key:e.key});
+    return;
+  }
+  if(_projCmd(e.key)){ e.preventDefault(); e.stopImmediatePropagation(); _projHud(); }
+}
+function _projPointerDown(e){ _proj.down={x:e.clientX,y:e.clientY,t:Date.now()}; }
+function _projPointerUp(e){
+  const d=_proj.down; _proj.down=null;
+  if(!d||e.target.closest('#projHud')) return;
+  const dx=e.clientX-d.x, dy=e.clientY-d.y;
+  if(Math.abs(dx)>50&&Math.abs(dy)<90){ projStep(dx<0?1:-1); return; }
+  if(Math.abs(dx)<15&&Math.abs(dy)<15){
+    if(e.clientY<window.innerHeight*0.12){ _projHud(); return; }
+    projStep(e.clientX>window.innerWidth*0.35?1:-1);
+  }
+}
+function _projOnResize(){ if(_proj.open) _projFit(); }
+
+function _projOpen(items,startAt){
+  items=items.filter(it=>it.song&&it.song.lyricsRaw&&(it.song.lyricsRaw.Guitar||it.song.lyricsRaw.Piano));
+  if(!items.length){ showToast(currentLang==='sq'?'Nuk ka tekst për të shfaqur':'No lyrics to show','error'); return; }
+  _proj.items=items; _proj.i=0; _proj.blank=false;
+  _projBuildSlides();
+  const pj=document.getElementById('projector');
+  pj.dataset.theme=_proj.theme; pj.classList.remove('blank');
+  pj.style.display='block'; pj.setAttribute('aria-hidden','false');
+  _proj.prevOverflow=document.body.style.overflow; document.body.style.overflow='hidden';
+  _proj.open=true;
+  window.addEventListener('keydown',_projKey,true);
+  window.addEventListener('resize',_projOnResize);
+  pj.addEventListener('pointerdown',_projPointerDown);
+  pj.addEventListener('pointerup',_projPointerUp);
+  pj.addEventListener('mousemove',_projHud);
+  document.addEventListener('fullscreenchange',_projOnResize);
+  if('wakeLock' in navigator) navigator.wakeLock.request('screen').then(wl=>{ _proj.wl=wl; }).catch(()=>{});
+  // Desktop: go fullscreen right away (this runs from a button click, so the browser allows it)
+  if(window.matchMedia&&matchMedia('(pointer:fine)').matches&&pj.requestFullscreen) pj.requestFullscreen().then(()=>{ _proj.fs=true; }).catch(()=>{});
+  if(_projChannel()) _proj.bc.postMessage({t:'hello'});
+  _projRender(); _projHud();
+  const h=document.getElementById('projHelp');
+  if(h) h.textContent='← → next/back · B blank · L language · T theme · + − size · [ ] lines · F fullscreen · Esc close';
+}
+function projClose(){
+  if(!_proj.open) return;
+  if(_proj.bc&&_proj.linked) _proj.bc.postMessage({t:'close'});
+  _proj.open=false; _proj.linked=false;
+  const ob=document.getElementById('projOutBtn'); if(ob) ob.classList.remove('on');
+  const pj=document.getElementById('projector');
+  pj.style.display='none'; pj.setAttribute('aria-hidden','true'); pj.classList.remove('hud','blank');
+  clearTimeout(_proj.hudT);
+  document.body.style.overflow=_proj.prevOverflow;
+  window.removeEventListener('keydown',_projKey,true);
+  window.removeEventListener('resize',_projOnResize);
+  pj.removeEventListener('pointerdown',_projPointerDown);
+  pj.removeEventListener('pointerup',_projPointerUp);
+  pj.removeEventListener('mousemove',_projHud);
+  document.removeEventListener('fullscreenchange',_projOnResize);
+  if(document.fullscreenElement&&_proj.fs){ document.exitFullscreen&&document.exitFullscreen().catch(()=>{}); }
+  _proj.fs=false;
+  if(_proj.wl){ try{ _proj.wl.release(); }catch(e){} _proj.wl=null; }
+}
+
+// ── Second screen: the control window drives a separate output window (same browser, same computer) ──
+function _projChannel(){
+  if(_proj.bc||!('BroadcastChannel' in window)) return _proj.bc||null;
+  _proj.bc=new BroadcastChannel('asb-proj');
+  _proj.bc.onmessage=_projOnMsg;
+  return _proj.bc;
+}
+function _projSync(){
+  if(!_proj.bc||!_proj.linked||_proj.out||!_proj.open) return;
+  const sl=_proj.slides[_proj.i];
+  _proj.bc.postMessage({t:'state',
+    slide:sl?{type:sl.type,title:sl.title,sub:sl.sub,orig:sl.orig,lines:sl.lines?sl.lines.map(l=>({sq:l.sq,en:l.en})):null}:null,
+    lang:_proj.lang,theme:_proj.theme,scale:_proj.scale,blank:_proj.blank});
+}
+function _projOnMsg(ev){
+  const m=ev.data||{}, pj=document.getElementById('projector');
+  if(_proj.out){
+    if(m.t==='hello'){ _proj.bc.postMessage({t:'ready'}); }
+    else if(m.t==='state'){
+      _proj.lang=m.lang; _proj.theme=m.theme; _proj.scale=m.scale;
+      pj.dataset.theme=m.theme; pj.classList.toggle('blank',!!m.blank);
+      _proj.slides=[m.slide||{type:'end'}]; _proj.i=0;
+      _projDraw(_proj.slides[0]);
+    }
+    else if(m.t==='close'){ pj.classList.add('blank'); }
+    return;
+  }
+  if(!_proj.open) return;
+  if(m.t==='ready'){
+    _proj.linked=true;
+    const ob=document.getElementById('projOutBtn'); if(ob) ob.classList.add('on');
+    _projSync();
+  } else if(m.t==='cmd'){ if(_projCmd(m.key)) _projHud(); }
+}
+function projOpenOutput(){
+  if(!_projChannel()){ showToast(currentLang==='sq'?'Shfletuesi nuk e mbështet ekranin e dytë':'This browser does not support the second screen','error'); return; }
+  const w=window.open(location.pathname+'?projector=out','asb_proj_out','popup,width=1100,height=640');
+  if(!w){ showToast(currentLang==='sq'?'Lejo dritaret popup për këtë faqe':'Allow pop-ups for this site','error'); return; }
+  // Leave fullscreen here, otherwise the new window opens behind it
+  if(document.fullscreenElement&&_proj.fs){ document.exitFullscreen&&document.exitFullscreen().catch(()=>{}); _proj.fs=false; }
+  _proj.linked=true;
+  const ob=document.getElementById('projOutBtn'); if(ob) ob.classList.add('on');
+  setTimeout(_projSync,700);
+}
+// Runs once at load: ?projector=out turns this window into the display-only output
+function _projInitOut(){
+  let q=''; try{ q=new URLSearchParams(location.search).get('projector'); }catch(e){}
+  if(q!=='out') return;
+  _proj.out=true;
+  const pj=document.getElementById('projector');
+  pj.classList.add('out'); pj.style.display='block'; pj.setAttribute('aria-hidden','false');
+  pj.dataset.theme=_proj.theme;
+  document.body.style.overflow='hidden';
+  _projChannel();
+  window.addEventListener('keydown',_projKey,true);
+  window.addEventListener('resize',()=>_projFit());
+  pj.addEventListener('dblclick',projFullscreen);
+  document.addEventListener('fullscreenchange',()=>_projFit());
+  _proj.slides=[{type:'title',title:'📽',sub:'Double-click or press F for fullscreen'}]; _proj.i=0;
+  _projDraw(_proj.slides[0]);
+  _proj.bc.postMessage({t:'ready'});
+}
+function projOpenSong(){
+  if(!currentSong) return;
+  _projOpen([{song:currentSong,inst:currentInst}]);
+}
+function projOpenSetlist(){
+  const sl=getSetlist();
+  const items=sl.songs.map(it=>({song:SONGS.find(x=>Number(x.id)===Number(it.id)),inst:it.instrument||'Guitar'}));
+  _projOpen(items);
+}
+_projInitOut();
 
 
 // ═══════════════════════════════════════════════════════
@@ -4884,6 +5257,7 @@ ${`<span class='ctrl-label'>${t('instrument-label')}</span>`}
       <div class="dl-btns" style="display:flex;align-items:center;gap:8px">
         ${dlBtns}${transposedPdfBtn}
         <button onclick="addToSetlist(${s.id})" style="display:flex;align-items:center;gap:7px;padding:9px 18px;border-radius:100px;border:1.5px solid rgba(44,64,116,0.4);background:rgba(44,64,116,0.08);color:var(--blue-mid);font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .18s">📋 +Setlist</button>
+        <button onclick="projOpenSong()" title="Projector" style="display:flex;align-items:center;gap:7px;padding:9px 18px;border-radius:100px;border:1.5px solid rgba(201,151,58,0.55);background:rgba(201,151,58,0.1);color:var(--gold);font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .18s">📽 <span>${currentLang==='sq'?'Projektor':'Projector'}</span></button>
         <button data-tip="Ndaj / Share" onclick="openShareModal()" style="display:flex;align-items:center;gap:7px;padding:9px 18px;border-radius:100px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .18s" onmouseover="this.style.borderColor='var(--blue-mid)'" onmouseout="this.style.borderColor='var(--border)'">📤 ${currentLang==='sq'?'Ndaj':'Share'}</button>
         <button id="copyLyricsBtn" data-tip="Kopjo lyrics" onclick="showCopyLyricsMenu()" style="display:flex;align-items:center;gap:7px;padding:9px 18px;border-radius:100px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .18s" onmouseover="this.style.borderColor='var(--blue-mid)'" onmouseout="this.style.borderColor='var(--border)'">📋 ${currentLang==='sq'?'Kopjo':'Copy'}</button>
         <button onclick="openReportError(${s.id})" style="display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:100px;border:1.5px solid var(--border);background:var(--surface);color:var(--text3);font-family:'Poppins',sans-serif;font-size:12px;cursor:pointer" title="${currentLang==='sq'?'Raporto gabim':'Report error'}">⚠️</button>
@@ -7724,6 +8098,14 @@ function updateSetlistNote(songId,note){
   if(item) item.note=note; saveSetlist(sl);
 }
 
+// Per-song planner fields: who leads the song and which key they sing it in.
+function updateSetlistField(songId,field,val){
+  if(field!=='leader'&&field!=='pkey') return;
+  const sl=getSetlist(); const item=sl.songs.find(s=>Number(s.id)===Number(songId));
+  if(!item) return;
+  item[field]=String(val||'').slice(0,field==='leader'?60:8); saveSetlist(sl);
+}
+
 function saveSetlistName(){
   const sl=getSetlist(); const val=document.getElementById('setlistNameInput')?.value.trim();
   if(val) sl.name=val; saveSetlist(sl); renderSetlistTabs(); showToast('✅ Emri u ruajt!','success');
@@ -7763,7 +8145,8 @@ function loadSetlistFromHash(){
 function shareSetlist(){
   const sl=getSetlist();
   if(!sl.songs.length){ showToast('Setlista është bosh!','error'); return; }
-  const text=`📋 ${sl.name}\n${'─'.repeat(30)}\n${sl.songs.map((s,i)=>{ const song=SONGS.find(x=>Number(x.id)===Number(s.id)); const capoTxt=song?.capo?` Capo ${song.capo}`:''; return `${i+1}. ${s.title} — ${s.artist} (${s.key}${capoTxt})${s.note?'\n   📝 '+s.note:''}`; }).join('\n')}\n${'─'.repeat(30)}\n🎵 Adhurojmë Së Bashku`;
+  const _sv=sl.svc||{}; const _svHead=[_sv.date?_svDateLabel(_sv.date):'',_sv.theme||''].filter(Boolean).join(' · ');
+  const text=`📋 ${sl.name}${_svHead?'\n'+_svHead:''}\n${'─'.repeat(30)}\n${sl.songs.map((s,i)=>{ const song=SONGS.find(x=>Number(x.id)===Number(s.id)); const capoTxt=song?.capo?` Capo ${song.capo}`:''; return `${i+1}. ${s.title} — ${s.artist} (${s.pkey||s.key}${capoTxt})${s.leader?' · 🎤 '+s.leader:''}${s.note?'\n   📝 '+s.note:''}`; }).join('\n')}\n${'─'.repeat(30)}\n🎵 Adhurojmë Së Bashku`;
   if(navigator.clipboard) navigator.clipboard.writeText(text).then(()=>showToast('✅ Setlista u kopjua!','success')).catch(()=>showToast('❌ Kopjimi dështoi!','error'));
 }
 
@@ -7774,8 +8157,8 @@ function printSetlist(){
   w.document.write(`<!DOCTYPE html><html><head><title>${sl.name}</title>
   <style>body{font-family:Arial,sans-serif;max-width:600px;margin:40px auto;padding:20px}h1{font-size:22px;margin-bottom:4px}.meta{color:#888;font-size:13px;margin-bottom:24px}.item{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid #eee}.num{font-size:20px;font-weight:800;color:#ccc;min-width:32px}.title{font-weight:700;font-size:15px}.sub{font-size:12px;color:#888;margin-top:2px}.note{font-size:12px;color:#555;margin-top:4px;font-style:italic}.key{display:inline-block;background:#1a2a4a;color:#fff;font-size:11px;padding:2px 8px;border-radius:100px;margin-left:6px}.footer{margin-top:32px;font-size:11px;color:#aaa;text-align:center}@media print{button{display:none}}</style></head><body>
   <button onclick="window.print()" style="margin-bottom:20px;padding:8px 18px;background:#1a2a4a;color:#fff;border:none;border-radius:8px;cursor:pointer">🖨️ Printo</button>
-  <h1>📋 ${sl.name}</h1><div class="meta">${sl.songs.length} këngë · ${new Date().toLocaleDateString('sq-AL')}</div>
-  ${sl.songs.map((s,i)=>`<div class="item"><div class="num">${i+1}</div><div><div class="title">${s.title}<span class="key">${s.key}</span></div><div class="sub">♪ ${s.artist}</div>${s.note?`<div class="note">📝 ${s.note}</div>`:''}</div></div>`).join('')}
+  <h1>📋 ${escHtml(sl.name)}</h1><div class="meta">${sl.songs.length} këngë · ${(sl.svc&&sl.svc.date)?escHtml(_svDateLabel(sl.svc.date)):new Date().toLocaleDateString('sq-AL')}${(sl.svc&&sl.svc.theme)?' · '+escHtml(sl.svc.theme):''}</div>
+  ${sl.songs.map((s,i)=>`<div class="item"><div class="num">${i+1}</div><div><div class="title">${escHtml(s.title)}<span class="key">${escHtml(s.pkey||s.key)}</span></div><div class="sub">♪ ${escHtml(s.artist)}${s.leader?' · 🎤 '+escHtml(s.leader):''}</div>${s.note?`<div class="note">📝 ${escHtml(s.note)}</div>`:''}</div></div>`).join('')}
   <div class="footer">Adhurojmë Së Bashku</div></body></html>`);
   w.document.close();
 }
@@ -7794,6 +8177,7 @@ function renderSetlist(){
   const nameInput=document.getElementById('setlistNameInput');
   const statsEl=document.getElementById('setlistStats');
   renderSetlistTabs();
+  try{ renderSvcPanel(); }catch(e){ console.warn('svc panel',e); }
   if(nameInput) nameInput.value=sl.name;
   if(statsEl) statsEl.innerHTML=sl.songs.length?`<span>🎵 ${sl.songs.length} ${currentLang==='sq'?'këngë':'songs'}</span><span>·</span><span>⏱ ~${Math.round(sl.songs.length*3.5)} min</span>`:'';
   if(!sl.songs.length){
@@ -7819,7 +8203,11 @@ function renderSetlist(){
             ${song.instruments.map(i=>`<option value="${i}" ${(s.instrument||song.instruments[0])===i?'selected':''}>${i==='Guitar'?'🎸 Guitar':'🎹 Piano'}</option>`).join('')}
           </select>` : `<span style="font-size:11px;color:var(--text3)">${s.instrument==='Piano'?'🎹 Piano':'🎸 Guitar'}</span>`}
         </div>
-        <input type="text" placeholder="${currentLang==='sq'?'📝 Shto shënim (p.sh. Kapo 2, Fillo ngadalë...)':'📝 Add note (e.g. Capo 2, Start slow...)'}" value="${s.note||''}" oninput="updateSetlistNote(${s.id},this.value)" style="margin-top:8px;width:100%;padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-family:'Poppins',sans-serif;font-size:11px;outline:none"/>
+        <input type="text" placeholder="${currentLang==='sq'?'📝 Shto shënim (p.sh. Kapo 2, Fillo ngadalë...)':'📝 Add note (e.g. Capo 2, Start slow...)'}" value="${escHtml(s.note||'')}" oninput="updateSetlistNote(${s.id},this.value)" style="margin-top:8px;width:100%;padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-family:'Poppins',sans-serif;font-size:11px;outline:none"/>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <input type="text" class="svc-mini" maxlength="60" style="flex:1;min-width:0" placeholder="${currentLang==='sq'?'🎤 Udhëheqësi / këngëtari':'🎤 Leader / singer'}" value="${escHtml(s.leader||'')}" oninput="updateSetlistField(${s.id},'leader',this.value)"/>
+          <input type="text" class="svc-mini" maxlength="8" style="width:84px;flex:none" placeholder="${currentLang==='sq'?'🎼 Toni':'🎼 Key'} (${escHtml(s.key||'')})" value="${escHtml(s.pkey||'')}" oninput="updateSetlistField(${s.id},'pkey',this.value)"/>
+        </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">
         <div style="display:flex;gap:4px">
@@ -7837,6 +8225,258 @@ function updateSetlistBadge(){
   const lists=getAllSetlists(); const total=lists.reduce((s,l)=>s+l.songs.length,0);
   const link=document.getElementById('setlistNavLink');
   if(link) link.innerHTML=total>0?`📋 ${currentLang==='sq'?'Setlista':'Setlist'} <span style="background:var(--blue-mid);color:#fff;border-radius:100px;font-size:10px;padding:1px 6px;margin-left:4px">${total}</span>`:`📋 ${currentLang==='sq'?'Setlista':'Setlist'}`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  SERVICE PLANNER — publish a setlist as a team link
+//  Backed by Supabase RPCs (see supabase-services.sql).
+//  Read access = the link (?service=CODE). Edit access = the private key (&key=KEY).
+// ═══════════════════════════════════════════════════════
+let _svcView = null;        // service currently shown on the team page
+let _svcStatus = '';        // loading | ok | offline | notfound | error
+let _svcPanelOpen = false;  // remembers whether the planner panel is expanded
+const SVC_CACHE_KEY = 'aa_svc_cache';
+
+function _L(sq,en){ return currentLang==='sq'?sq:en; }
+function _svDateLabel(d){
+  const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(d||'')); if(!m) return '';
+  const dt=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
+  try{ return dt.toLocaleDateString(currentLang==='sq'?'sq-AL':'en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
+  catch(e){ return String(d); }
+}
+function _svcUrl(code,key){
+  return window.location.origin+window.location.pathname+'?service='+encodeURIComponent(code)+(key?'&key='+encodeURIComponent(key):'');
+}
+function _svcCache(){ try{ return JSON.parse(localStorage.getItem(SVC_CACHE_KEY)||'{}')||{}; }catch(e){ return {}; } }
+function _svcCachePut(v){ try{ const c=_svcCache(); c[v.code]=v; localStorage.setItem(SVC_CACHE_KEY,JSON.stringify(c)); }catch(e){} }
+function _svcCacheGet(code){ return _svcCache()[code]||null; }
+function _svcCacheDrop(code){ try{ const c=_svcCache(); delete c[code]; localStorage.setItem(SVC_CACHE_KEY,JSON.stringify(c)); }catch(e){} }
+function _svcRpcMissing(err){
+  const t=String((err&&(err.message||err.code))||'');
+  return err && (err.code==='PGRST202'||err.code==='42883'||/could not find the function|does not exist|schema cache/i.test(t));
+}
+function _svcFail(err,what){
+  console.warn('service rpc',what,err);
+  if(_svcRpcMissing(err)) showToast(_L('⚠️ Planifikuesi nuk është aktivizuar ende (SQL në Supabase).','⚠️ Planner is not enabled yet (run the SQL in Supabase).'),'error',5000);
+  else showToast(_L('❌ Nuk u lidh me serverin. Provo sërish.','❌ Could not reach the server. Try again.'),'error');
+}
+
+// ── Planner panel on the Setlist page ──
+function renderSvcPanel(){
+  const box=document.getElementById('svcPanel'); if(!box) return;
+  const sl=getSetlist(); const sv=sl.svc||{};
+  const pub=!!(sv.code);
+  const canEdit=!!(sv.code&&sv.key);
+  const readOnly=pub&&!sv.key;   // imported from a team link without the edit key
+  box.innerHTML=`<details class="svc-box" ${_svcPanelOpen?'open':''} ontoggle="_svcPanelOpen=this.open">
+    <summary>👥 ${_L('Planifikuesi i shërbimit','Service planner')}
+      ${pub?`<span class="svc-badge">${canEdit?_L('Publikuar','Published'):_L('Lidhur (vetëm lexim)','Linked (read-only)')}</span>`:''}
+      ${sv.date?`<span style="font-size:11px;font-weight:500;color:var(--text3)">${escHtml(_svDateLabel(sv.date))}</span>`:''}
+    </summary>
+    <div class="svc-body">
+      <div class="svc-row">
+        <div style="flex:1;min-width:150px"><label class="svc-lbl">${_L('📅 Data','📅 Date')}</label>
+          <input type="date" class="svc-in" style="width:100%" value="${escHtml(sv.date||'')}" oninput="updateSvcField('date',this.value)"/></div>
+        <div style="flex:2;min-width:180px"><label class="svc-lbl">${_L('✨ Tema / Fjala','✨ Theme / Message')}</label>
+          <input type="text" class="svc-in" style="width:100%" maxlength="120" placeholder="${_L('p.sh. Dashuria e Zotit','e.g. The love of God')}" value="${escHtml(sv.theme||'')}" oninput="updateSvcField('theme',this.value)"/></div>
+      </div>
+      <div><label class="svc-lbl">${_L('📝 Shënime për ekipin','📝 Notes for the team')}</label>
+        <textarea class="svc-in" style="width:100%;min-height:70px;resize:vertical" maxlength="2000" placeholder="${_L('Prova e enjte 19:00, ardhja 18:30...','Rehearsal Thursday 7pm, arrive 6:30...')}" oninput="updateSvcField('notes',this.value)">${escHtml(sv.notes||'')}</textarea></div>
+      ${readOnly?`<div class="svc-warn">${_L('Kjo setlistë është lidhur me një shërbim, por pa çelësin e editimit. Ndryshimet mbeten vetëm këtu. Për të përditësuar ekipin, hap link-un e editimit.','This setlist is linked to a service but without the edit key. Changes stay on this device. Open the edit link to update the team.')}</div>`:''}
+      <div class="svc-row">
+        ${!pub?`<button class="btn btn-primary btn-sm" onclick="svcPublish()">📤 ${_L('Publiko për ekipin','Publish for the team')}</button>`:''}
+        ${canEdit?`<button class="btn btn-primary btn-sm" onclick="svcPublish()">🔄 ${_L('Përditëso ekipin','Update the team')}</button>`:''}
+        ${pub?`<button class="btn btn-outline btn-sm" onclick="svcCopyLink(false)">🔗 ${_L('Link i ekipit','Team link')}</button>`:''}
+        ${canEdit?`<button class="btn btn-outline btn-sm" onclick="svcCopyLink(true)">🔑 ${_L('Link editimi','Edit link')}</button>`:''}
+        ${pub?`<button class="btn btn-outline btn-sm" onclick="svcOpenTeamView()">👁 ${_L('Shiko','Preview')}</button>`:''}
+        ${canEdit?`<button class="btn btn-danger btn-sm" onclick="svcUnpublish()">🗑 ${_L('Hiq nga ekipi','Remove from team')}</button>`:''}
+        ${readOnly?`<button class="btn btn-outline btn-sm" onclick="svcDetach()">✂️ ${_L('Shkëput','Detach')}</button>`:''}
+      </div>
+      <div style="font-size:11px;color:var(--text3);line-height:1.5">${_L('Çdo anëtar i ekipit mund ta hapë link-un pa llogari. Link-u i editimit është privat — ndaje vetëm me ata që mund ta ndryshojnë.','Anyone on the team can open the link without an account. The edit link is private — share it only with people who may change the service.')}</div>
+    </div></details>`;
+}
+
+function updateSvcField(field,val){
+  if(field!=='date'&&field!=='theme'&&field!=='notes') return;
+  const sl=getSetlist(); sl.svc=sl.svc||{};
+  sl.svc[field]=String(val||'').slice(0,field==='notes'?2000:(field==='date'?10:120));
+  saveSetlist(sl);
+}
+
+function _svcPayload(sl){
+  const sv=sl.svc||{};
+  const date=/^\d{4}-\d{2}-\d{2}$/.test(sv.date||'')?sv.date:null;
+  const items=sl.songs.slice(0,60).map(s=>({
+    id:Number(s.id), inst:String(s.instrument||'').slice(0,10),
+    note:String(s.note||'').slice(0,300), leader:String(s.leader||'').slice(0,60), key:String(s.pkey||'').slice(0,8)
+  }));
+  return {title:String(sl.name||'').slice(0,120), date, theme:String(sv.theme||'').slice(0,120), notes:String(sv.notes||'').slice(0,2000), items};
+}
+
+let _svcBusy=false;
+async function svcPublish(){
+  if(_svcBusy) return;
+  const sl=getSetlist();
+  if(!sl.songs.length){ showToast(_L('Setlista është bosh!','Setlist is empty!'),'error'); return; }
+  const sb=getSB(); if(!sb){ showToast(_L('Pa lidhje me serverin.','Server not available.'),'error'); return; }
+  const p=_svcPayload(sl); sl.svc=sl.svc||{};
+  _svcBusy=true;
+  try{
+    if(sl.svc.code&&sl.svc.key){
+      const {data,error}=await sb.rpc('service_update',{p_code:sl.svc.code,p_edit_key:sl.svc.key,p_title:p.title,p_date:p.date,p_theme:p.theme,p_notes:p.notes,p_items:p.items});
+      if(error){ _svcFail(error,'update'); return; }
+      if(data!==true){ showToast(_L('❌ Çelësi i editimit nuk përputhet ose shërbimi u fshi.','❌ Edit key does not match, or the service was removed.'),'error',5000); return; }
+      sl.svc.pub=new Date().toISOString(); saveSetlist(sl); renderSvcPanel();
+      showToast(_L('✅ Ekipi e ka versionin e ri!','✅ The team now has the latest version!'),'success');
+    } else {
+      const {data,error}=await sb.rpc('service_create',{p_title:p.title,p_date:p.date,p_theme:p.theme,p_notes:p.notes,p_items:p.items});
+      if(error){ _svcFail(error,'create'); return; }
+      if(!data||!data.code||!data.edit_key){ showToast(_L('❌ Përgjigje e papritur nga serveri.','❌ Unexpected server response.'),'error'); return; }
+      sl.svc.code=String(data.code); sl.svc.key=String(data.edit_key); sl.svc.pub=new Date().toISOString();
+      saveSetlist(sl); _svcPanelOpen=true; renderSvcPanel();
+      svcCopyLink(false,true);
+    }
+  }catch(e){ _svcFail(e,'publish'); }
+  finally{ _svcBusy=false; }
+}
+
+function _svcCopy(text,okMsg){
+  const done=()=>showToast(okMsg,'success');
+  const fallback=()=>{ try{ const ta=document.createElement('textarea'); ta.value=text; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }catch(e){ prompt(_L('Kopjo link-un:','Copy the link:'),text); } };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fallback); else fallback();
+}
+function svcCopyLink(withKey,justPublished){
+  const sv=getSetlist().svc||{}; if(!sv.code) return;
+  if(withKey&&!sv.key) return;
+  const url=_svcUrl(sv.code,withKey?sv.key:'');
+  _svcCopy(url, withKey ? _L('🔑 Link-u i editimit u kopjua. Mbaje privat!','🔑 Edit link copied. Keep it private!')
+    : (justPublished?_L('✅ U publikua! Link-u i ekipit u kopjua.','✅ Published! Team link copied.'):_L('✅ Link-u i ekipit u kopjua!','✅ Team link copied!')));
+}
+function svcOpenTeamView(){
+  const sv=getSetlist().svc||{}; if(!sv.code) return;
+  _svcView=null;
+  try{ history.pushState({page:'service'},'',_svcUrl(sv.code,sv.key||'')); }catch(e){}
+  _svcLoad(sv.code,sv.key||'').then(()=>{ const f=_histNavInProgress; _histNavInProgress=true; try{ showPage('service',null); }finally{ _histNavInProgress=f; } });
+}
+async function svcUnpublish(){
+  const sl=getSetlist(); const sv=sl.svc||{};
+  if(!sv.code||!sv.key) return;
+  if(!confirm(_L('Hiq këtë shërbim nga ekipi? Link-u do të reshtë së punuari. Setlista mbetet këtu.','Remove this service from the team? The link will stop working. The setlist stays here.'))) return;
+  const sb=getSB(); if(!sb) return;
+  try{
+    const {data,error}=await sb.rpc('service_delete',{p_code:sv.code,p_edit_key:sv.key});
+    if(error){ _svcFail(error,'delete'); return; }
+    _svcCacheDrop(sv.code);
+    delete sl.svc.code; delete sl.svc.key; delete sl.svc.pub; saveSetlist(sl); renderSvcPanel();
+    showToast(data===true?_L('🗑 U hoq nga ekipi.','🗑 Removed from the team.'):_L('Shërbimi nuk ekzistonte më.','The service no longer existed.'),'success');
+  }catch(e){ _svcFail(e,'delete'); }
+}
+function svcDetach(){
+  const sl=getSetlist(); if(!sl.svc) return;
+  delete sl.svc.code; delete sl.svc.key; delete sl.svc.pub; saveSetlist(sl); renderSvcPanel();
+}
+
+// ── Team page (?service=CODE) ──
+async function _svcLoad(code,key){
+  code=String(code||'').toLowerCase();
+  key=/^[a-z0-9]{8,64}$/i.test(key||'')?String(key):'';
+  if(!/^[a-z0-9]{4,32}$/.test(code)){ _svcView=null; _svcStatus='notfound'; return; }
+  _svcStatus='loading'; _svcPaint();
+  try{
+    const sb=getSB(); if(!sb) throw new Error('no-supabase');
+    const {data,error}=await sb.rpc('service_get',{p_code:code});
+    if(error) throw error;
+    if(!data){ _svcView=null; _svcStatus='notfound'; _svcCacheDrop(code); return; }
+    _svcView=Object.assign({},data,{key}); _svcStatus='ok'; _svcCachePut(data);
+  }catch(e){
+    console.warn('service_get',e);
+    const c=_svcCacheGet(code);
+    if(c){ _svcView=Object.assign({},c,{key}); _svcStatus='offline'; }
+    else { _svcView=null; _svcStatus='error'; }
+  }
+}
+async function _svcInit(code,key){
+  await _svcLoad(code,key);
+  const f=_histNavInProgress; _histNavInProgress=true;
+  try{ showPage('service',null); }finally{ _histNavInProgress=f; }
+}
+function renderServicePage(){
+  if(!_svcView && _svcStatus!=='notfound' && _svcStatus!=='error'){
+    const p=new URLSearchParams(window.location.search); const c=p.get('service');
+    if(c){ _svcLoad(c,p.get('key')||'').then(_svcPaint); _svcPaint(); return; }
+  }
+  _svcPaint();
+}
+function _svcPaint(){
+  const box=document.getElementById('svcPageBody'); if(!box) return;
+  const ttl=document.getElementById('svcHeroTitle'); const sub=document.getElementById('svcHeroSub');
+  const homeBtn=`<div style="text-align:center;margin-top:20px"><button class="btn btn-outline" onclick="svcGoHome()">🏠 ${_L('Faqja kryesore','Home')}</button></div>`;
+  if(_svcStatus==='loading'){ if(ttl) ttl.textContent='👥 '+_L('Shërbimi','Service'); if(sub) sub.textContent=''; box.innerHTML=`<div style="text-align:center;padding:60px 20px;color:var(--text3)">⏳ ${_L('Duke ngarkuar shërbimin...','Loading the service...')}</div>`; return; }
+  if(!_svcView){
+    if(ttl) ttl.textContent='👥 '+_L('Shërbimi','Service'); if(sub) sub.textContent='';
+    const nf=_svcStatus==='notfound';
+    box.innerHTML=`<div style="text-align:center;padding:50px 20px;color:var(--text3)"><div style="font-size:44px;margin-bottom:10px">${nf?'🔍':'📡'}</div><div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px">${nf?_L('Ky shërbim nuk u gjet','This service was not found'):_L('Nuk u arrit të ngarkohet','Could not load the service')}</div><div style="font-size:13px">${nf?_L('Link-u mund të jetë i gabuar ose shërbimi të jetë hequr.','The link may be wrong or the service was removed.'):_L('Kontrollo lidhjen dhe provo sërish.','Check your connection and try again.')}</div></div>${homeBtn}`;
+    return;
+  }
+  const v=_svcView; const items=Array.isArray(v.items)?v.items:[];
+  if(ttl) ttl.textContent='👥 '+(v.title||_L('Shërbimi','Service'));
+  if(sub) sub.textContent=v.date?_svDateLabel(v.date):'';
+  const chips=[]; if(v.theme) chips.push('✨ '+escHtml(v.theme)); chips.push('🎵 '+items.length+' '+_L('këngë','songs'));
+  if(items.length) chips.push('⏱ ~'+Math.round(items.length*3.5)+' min');
+  const rows=items.map((it,i)=>{
+    const song=SONGS.find(x=>Number(x.id)===Number(it.id));
+    const title=song?escHtml(song.title):('#'+escHtml(String(it.id)));
+    const artist=song?escHtml(song.artist||''):'';
+    const key=escHtml(it.key||song?.key||'');
+    const inst=it.inst==='Piano'?'🎹':(it.inst==='Guitar'?'🎸':'');
+    return `<div class="svc-item"><div class="svc-num">${i+1}</div><div style="flex:1;min-width:0">
+      <div style="font-weight:700;font-size:15px;color:var(--text)">${title}</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:2px">${artist?'♪ '+artist:''} ${inst}</div>
+      <div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${key?`<span class="svc-key">${key}</span>`:''}${it.leader?`<span class="svc-lead">🎤 ${escHtml(it.leader)}</span>`:''}</div>
+      ${it.note?`<div class="svc-note">📝 ${escHtml(it.note)}</div>`:''}</div>
+      ${song?`<button onclick="openSong(${Number(song.id)})" style="background:var(--blue-light);border:none;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:11px;font-weight:600;color:var(--blue-mid);font-family:'Poppins',sans-serif;white-space:nowrap">🎵 ${_L('Hap','Open')}</button>`:''}</div>`;
+  }).join('');
+  const hasKey=!!v.key;
+  box.innerHTML=`
+    ${_svcStatus==='offline'?`<div class="svc-warn">📴 ${_L('Pa lidhje — po shfaqet kopja e fundit e ruajtur në këtë pajisje.','Offline — showing the last copy saved on this device.')}</div>`:''}
+    <div class="svc-meta">${chips.map(c=>`<span class="svc-chip">${c}</span>`).join('')}</div>
+    ${v.notes?`<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:13px;color:var(--text2);white-space:pre-wrap;line-height:1.6">📝 ${escHtml(v.notes)}</div>`:''}
+    ${rows||`<div style="text-align:center;padding:40px;color:var(--text3)">${_L('Ky shërbim nuk ka këngë ende.','This service has no songs yet.')}</div>`}
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px">
+      <button class="btn btn-primary" onclick="svcImport('perform')" ${items.length?'':'disabled'}>🎤 ${_L('Fillo shërbimin','Start service')}</button>
+      <button class="btn btn-outline" onclick="svcImport('project')" ${items.length?'':'disabled'}>📽 ${_L('Projekto','Project')}</button>
+      <button class="btn btn-outline" onclick="svcImport('save')" ${items.length?'':'disabled'}>💾 ${_L('Ruaj tek setlistat e mia','Save to my setlists')}</button>
+      ${hasKey?`<button class="btn btn-outline" onclick="svcImport('edit')">✏️ ${_L('Edito','Edit')}</button>`:''}
+    </div>`;
+}
+function svcGoHome(){
+  _svcView=null; _svcStatus='';
+  try{ history.replaceState({page:'home'},'',window.location.pathname); }catch(e){}
+  const f=_histNavInProgress; _histNavInProgress=true;
+  try{ showPage('home',null); }finally{ _histNavInProgress=f; }
+}
+
+// Copies the service into a local setlist (re-using one that is already linked to the same code).
+function svcImport(mode){
+  const v=_svcView; if(!v) return;
+  const songs=(Array.isArray(v.items)?v.items:[]).map(it=>{
+    const song=SONGS.find(x=>Number(x.id)===Number(it.id)); if(!song) return null;
+    const insts=song.instruments||[]; const inst=insts.includes(it.inst)?it.inst:(insts[0]||'Guitar');
+    return {id:song.id,title:song.title,artist:song.artist,key:song.key,note:String(it.note||'').slice(0,300),instrument:inst,leader:String(it.leader||'').slice(0,60),pkey:String(it.key||'').slice(0,8)};
+  }).filter(Boolean);
+  if(!songs.length){ showToast(_L('Asnjë këngë nuk u gjet në librari.','No songs from this service were found in the library.'),'error'); return; }
+  const lists=getAllSetlists();
+  let idx=lists.findIndex(l=>l.svc&&l.svc.code===v.code);
+  const prev=idx>=0?lists[idx]:null;
+  const svc={date:v.date||'',theme:v.theme||'',notes:v.notes||'',code:v.code,pub:(prev&&prev.svc&&prev.svc.pub)||''};
+  const key=(mode==='edit'?v.key:(prev&&prev.svc&&prev.svc.key))||'';
+  if(key) svc.key=key;
+  const sl={id:(prev&&prev.id)||Date.now(),name:v.title||_L('Shërbimi','Service'),songs,svc};
+  if(idx>=0) lists[idx]=sl; else { lists.push(sl); idx=lists.length-1; }
+  saveAllSetlists(lists); setActiveIdx(idx); updateSetlistBadge();
+  if(mode==='perform'){ showPage('setlist',null); startPerformanceMode(); }
+  else if(mode==='project'){ showPage('setlist',null); projOpenSetlist(); }
+  else { showPage('setlist',null); showToast(_L('✅ U ruajt tek setlistat e tua!','✅ Saved to your setlists!'),'success'); }
 }
 
 // ── PERFORMANCE MODE STATE ──
