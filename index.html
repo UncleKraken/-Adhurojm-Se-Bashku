@@ -185,6 +185,38 @@ nav{position:sticky;top:0;z-index:500;background:var(--nav-bg);backdrop-filter:b
 #projHelp{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font:500 11px 'Poppins',sans-serif;color:var(--pj-fg);opacity:0;transition:opacity .25s;pointer-events:none;background:var(--pj-hud);padding:6px 14px;border-radius:100px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #projector.hud #projHelp{opacity:.8}
 @media(max-width:600px){#projHelp{display:none}.proj-btn{min-width:34px;height:34px;padding:0 8px}}
+/* Presenter view: shown on the control screen while a second screen is linked (current + next slide) */
+#projPresenter{display:none;position:absolute;left:0;right:0;top:62px;bottom:0;padding:14px 22px 20px;gap:22px;font-family:'Poppins',sans-serif;color:#fff}
+#projector.presenter,#projector.presenter.blank{background:#10131b;--pj-fg:#fff;--pj-hud:rgba(30,34,46,.96)}
+#projector.presenter{cursor:auto}
+#projector.presenter #projStage,#projector.presenter #projHelp{display:none}
+#projector.presenter #projHud{opacity:1;pointer-events:auto}
+#projector.presenter #projPresenter{display:flex}
+.pp-col{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%}
+.pp-main{flex:2.6 1 0}
+.pp-side{flex:1 1 0;min-width:230px}
+.pp-nav{display:flex;gap:8px;margin-top:14px;flex:none}
+.pp-nav button{flex:1;height:54px;font-size:22px;font-weight:700;border-radius:12px;border:1.5px solid rgba(128,140,170,.45);background:rgba(128,140,170,.16);color:#fff;cursor:pointer;font-family:inherit}
+.pp-nav button:hover{border-color:var(--gold)}
+.pp-nav button.go{background:var(--gold);color:#1a2a4a;border-color:var(--gold);flex:1.6}
+.pp-nav button.sm{flex:.7;font-size:16px}
+.pp-label{font-size:12px;font-weight:700;letter-spacing:.06em;color:#9db4e8;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.pp-main .pp-label{color:#f5cf7a}
+.pp-screen{position:relative;flex:none;background:var(--pj-bg);color:var(--pj-fg);border-radius:10px;overflow:hidden;border:2px solid rgba(128,140,170,.35);box-sizing:border-box}
+.pp-main .pp-screen{border-color:var(--gold)}
+.pp-screen[data-theme=black]{--pj-bg:#000;--pj-fg:#fff;--pj-sub:#9db4e8}
+.pp-screen[data-theme=navy]{--pj-bg:#0b1a3a;--pj-fg:#fff;--pj-sub:#a9c0f0}
+.pp-screen[data-theme=white]{--pj-bg:#fff;--pj-fg:#111;--pj-sub:#4a5f8a}
+.pp-screen.blank{background:#000}
+.pp-screen.blank .pp-stage{visibility:hidden}
+.pp-screen.blank::after{content:'BLANK';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#555;font-weight:700;letter-spacing:.2em;font-size:14px}
+.pp-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.pp-text{width:100%;text-align:center;font-family:'Poppins',sans-serif;font-weight:600;line-height:1.28;overflow-wrap:anywhere}
+#ppNext{cursor:pointer}
+.pp-list{margin-top:14px;overflow:hidden;flex:1;min-height:0;font-size:12px;line-height:1.7;color:#9aa4bd}
+.pp-li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-li.cur{color:#f5cf7a;font-weight:700}
+@media(max-width:800px){#projPresenter{flex-direction:column;gap:10px;padding:10px 12px 12px}.pp-list{display:none}}
 
 /* PAGES */
 .page{display:none}.page.active{display:block}
@@ -1300,6 +1332,23 @@ footer{background:#07090F;color:rgba(255,255,255,0.55);padding:44px 24px 26px}
 <!-- Projector Mode overlay — congregation lyrics screen -->
 <div id="projector" data-theme="black" role="dialog" aria-label="Projector" aria-hidden="true">
   <div id="projStage"><div id="projText"></div></div>
+  <div id="projPresenter">
+    <div class="pp-col pp-main">
+      <div class="pp-label" id="ppNowLbl">NOW</div>
+      <div class="pp-screen" id="ppNow" data-theme="black"><div class="pp-stage" id="ppNowStage"><div class="pp-text" id="ppNowText"></div></div></div>
+    </div>
+    <div class="pp-col pp-side">
+      <div class="pp-label" id="ppNextLbl">NEXT</div>
+      <div class="pp-screen" id="ppNext" data-theme="black" onclick="projStep(1)"><div class="pp-stage" id="ppNextStage"><div class="pp-text" id="ppNextText"></div></div></div>
+      <div class="pp-nav">
+        <button class="sm" onclick="projSong(-1)" title="P">⏮</button>
+        <button onclick="projStep(-1)" title="←">◀</button>
+        <button class="go" onclick="projStep(1)" title="→">▶</button>
+        <button class="sm" onclick="projSong(1)" title="N">⏭</button>
+      </div>
+      <div class="pp-list" id="ppList"></div>
+    </div>
+  </div>
   <div id="projHud">
     <button class="proj-btn" onclick="projClose()" title="Esc">✕</button>
     <div id="projInfo"></div>
@@ -4336,7 +4385,7 @@ _xmasInitSnow();
 //  Keys: → ↓ Space PgDn next · ← ↑ PgUp back · N/P next/prev song · B blank · L language
 //        T theme · + − text size · [ ] lines per slide · F fullscreen · Esc close
 // ═══════════════════════════════════════════════════════
-const _proj={out:false,linked:false,bc:null,open:false,items:[],slides:[],i:0,lang:'sq',theme:'black',lines:4,scale:1,blank:false,hudT:0,wl:null,fs:false,prevOverflow:'',down:null};
+const _proj={out:false,linked:false,frame:false,win:null,winT:0,bc:null,open:false,items:[],slides:[],i:0,lang:'sq',theme:'black',lines:4,scale:1,blank:false,hudT:0,wl:null,fs:false,prevOverflow:'',down:null};
 (function(){ try{ const v=JSON.parse(localStorage.getItem('aa_proj')||'{}'); if(v.lang) _proj.lang=v.lang; if(v.theme) _proj.theme=v.theme; if(v.lines) _proj.lines=v.lines; if(v.scale) _proj.scale=v.scale; }catch(e){} })();
 function _projSave(){ try{ localStorage.setItem('aa_proj',JSON.stringify({lang:_proj.lang,theme:_proj.theme,lines:_proj.lines,scale:_proj.scale})); }catch(e){} }
 
@@ -4358,21 +4407,21 @@ function _projBuildSlides(){
   _proj.slides=slides;
 }
 
-function _projFit(){
-  const stage=document.getElementById('projStage'), el=document.getElementById('projText');
-  if(!stage||!el) return;
+function _projFit(stage,el,sl){
+  stage=stage||document.getElementById('projStage'); el=el||document.getElementById('projText');
+  if(!stage||!el||!stage.clientHeight) return;
   const cs=getComputedStyle(stage);
   const availH=stage.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-  const sl=_proj.slides[_proj.i];
-  let hi=Math.max(16,window.innerHeight*(sl&&sl.type==='title'?0.14:0.11)*_proj.scale), lo=12;
+  sl=sl||_proj.slides[_proj.i];
+  let hi=Math.max(16,stage.clientHeight*(sl&&sl.type==='title'?0.14:0.11)*_proj.scale), lo=12;
   const fits=px=>{ el.style.fontSize=px+'px'; return el.scrollHeight<=availH+1 && el.scrollWidth<=el.clientWidth+1; };
   if(fits(hi)) return;
   for(let n=0;n<11;n++){ const mid=(lo+hi)/2; if(fits(mid)) lo=mid; else hi=mid; }
   el.style.fontSize=lo+'px';
 }
 
-function _projDraw(sl){
-  const el=document.getElementById('projText');
+function _projDraw(sl,el,stage){
+  el=el||document.getElementById('projText');
   if(!sl||!el) return;
   el.textContent='';
   const mk=(cls,txt,parent)=>{ const d=document.createElement('div'); if(cls) d.className=cls; d.textContent=txt; (parent||el).appendChild(d); return d; };
@@ -4388,12 +4437,12 @@ function _projDraw(sl){
     const sub=[sl.orig,sl.sub].filter(Boolean).join(' · ');
     if(sub) mk('proj-sub',sub);
   }
-  _projFit();
+  _projFit(stage,el,sl);
 }
 function _projRender(){
   const sl=_proj.slides[_proj.i];
   if(!sl) return;
-  _projDraw(sl);
+  if(_projIsPresenter()) _projPresenterRender(); else _projDraw(sl);
   // HUD info
   const n=_proj.items.length, it=_proj.items[Math.min(sl.si,n-1)];
   const inSong=_proj.slides.filter(x=>x.si===sl.si&&x.type!=='end'), pos=inSong.indexOf(sl)+1;
@@ -4429,8 +4478,8 @@ function projSong(d){
 }
 function projCycleLang(){ const o=['sq','en','both']; _proj.lang=o[(o.indexOf(_proj.lang)+1)%3]; _projSave(); _projRender(); }
 function projFont(d){ _proj.scale=Math.max(0.5,Math.min(1.5,Math.round((_proj.scale+d*0.1)*10)/10)); _projSave(); _projRender(); }
-function projCycleTheme(){ const o=['black','navy','white']; _proj.theme=o[(o.indexOf(_proj.theme)+1)%3]; document.getElementById('projector').dataset.theme=_proj.theme; _projSave(); _projSync(); }
-function projToggleBlank(){ _proj.blank=!_proj.blank; document.getElementById('projector').classList.toggle('blank',_proj.blank); const bb=document.getElementById('projBlankBtn'); if(bb) bb.classList.toggle('on',_proj.blank); _projSync(); }
+function projCycleTheme(){ const o=['black','navy','white']; _proj.theme=o[(o.indexOf(_proj.theme)+1)%3]; document.getElementById('projector').dataset.theme=_proj.theme; _projSave(); _projSync(); if(_projIsPresenter()) _projPresenterRender(); }
+function projToggleBlank(){ _proj.blank=!_proj.blank; document.getElementById('projector').classList.toggle('blank',_proj.blank); const bb=document.getElementById('projBlankBtn'); if(bb) bb.classList.toggle('on',_proj.blank); _projSync(); if(_projIsPresenter()) _projPresenterRender(); }
 function projCycleLines(d){
   const o=[2,3,4,5,6], k=o.indexOf(_proj.lines), nk=(k+(d||1)+o.length)%o.length;
   const cur=_proj.slides[_proj.i];
@@ -4442,6 +4491,8 @@ function projCycleLines(d){
   _proj.i=Math.max(0,j); _projRender();
 }
 function projFullscreen(){
+  // The second screen is fullscreen from this page (or we are the output frame): don't steal it
+  if(_proj.frame||(_proj.out&&window.top!==window)) return;
   const pj=document.getElementById('projector');
   if(document.fullscreenElement){ document.exitFullscreen&&document.exitFullscreen(); }
   else if(pj.requestFullscreen){ pj.requestFullscreen().then(()=>{ _proj.fs=true; }).catch(()=>{}); }
@@ -4477,6 +4528,13 @@ function _projPointerDown(e){ _proj.down={x:e.clientX,y:e.clientY,t:Date.now()};
 function _projPointerUp(e){
   const d=_proj.down; _proj.down=null;
   if(!d||e.target.closest('#projHud')) return;
+  if(_projIsPresenter()){
+    // Presenter view: tapping the NOW preview steps (left third back, rest forward); NEXT has its own click
+    const nowEl=e.target.closest('#ppNow'); if(!nowEl) return;
+    const r=nowEl.getBoundingClientRect();
+    if(Math.abs(e.clientX-d.x)<15&&Math.abs(e.clientY-d.y)<15) projStep((e.clientX-r.left)>r.width*0.35?1:-1);
+    return;
+  }
   const dx=e.clientX-d.x, dy=e.clientY-d.y;
   if(Math.abs(dx)>50&&Math.abs(dy)<90){ projStep(dx<0?1:-1); return; }
   if(Math.abs(dx)<15&&Math.abs(dy)<15){
@@ -4484,7 +4542,60 @@ function _projPointerUp(e){
     projStep(e.clientX>window.innerWidth*0.35?1:-1);
   }
 }
-function _projOnResize(){ if(_proj.open) _projFit(); }
+function _projOnResize(){ if(!_proj.open) return; if(_projIsPresenter()) _projPresenterRender(); else _projFit(); }
+function _projOnFsChange(){
+  // Esc on the second screen (fullscreen iframe) ends the link
+  if(_proj.frame&&!document.fullscreenElement) _projFrameClose(true);
+  _projOnResize();
+}
+
+// ── Presenter view: while a second screen is linked, this window shows NOW + NEXT instead of the plain slide ──
+function _projIsPresenter(){ return !!(_proj.open&&_proj.linked&&!_proj.out); }
+function _projSetLinked(on){
+  _proj.linked=!!on;
+  const ob=document.getElementById('projOutBtn'); if(ob) ob.classList.toggle('on',!!on);
+  const pj=document.getElementById('projector'); if(pj) pj.classList.toggle('presenter',_projIsPresenter());
+  if(_proj.open) _projRender();
+}
+function _projPresenterFit(){
+  const pp=document.getElementById('projPresenter'); if(!pp) return;
+  pp.querySelectorAll('.pp-col').forEach(c=>{
+    const scr=c.querySelector('.pp-screen'), lbl=c.querySelector('.pp-label'), stage=c.querySelector('.pp-stage'); if(!scr) return;
+    const side=c.classList.contains('pp-side')&&_proj.items.length>1&&c.clientWidth>=300&&window.innerWidth>800;
+    const aw=c.clientWidth, ah=(c.clientHeight-lbl.offsetHeight-10)*(side?0.62:1);
+    const w=Math.max(60,Math.min(aw,ah*16/9)), h=w*9/16;
+    scr.style.width=w+'px'; scr.style.height=h+'px';
+    stage.style.padding=(h*0.05)+'px '+(w*0.06)+'px';
+  });
+}
+function _projPresenterRender(){
+  const sl=_proj.slides[_proj.i]; if(!sl) return;
+  const sq=currentLang==='sq', n=_proj.items.length;
+  const nowS=document.getElementById('ppNow'), nxS=document.getElementById('ppNext');
+  if(!nowS||!nxS) return;
+  nowS.dataset.theme=_proj.theme; nxS.dataset.theme=_proj.theme;
+  nowS.classList.toggle('blank',!!_proj.blank);
+  _projPresenterFit();
+  _projDraw(sl,document.getElementById('ppNowText'),document.getElementById('ppNowStage'));
+  const nx=_proj.slides[_proj.i+1];
+  const hasNext=!!(nx&&nx.type!=='end');
+  _projDraw(hasNext?nx:{type:'title',title:'✓',sub:sq?'Fundi i shërbimit':'End of service'},document.getElementById('ppNextText'),document.getElementById('ppNextStage'));
+  const it=_proj.items[Math.min(sl.si,n-1)];
+  const inSong=_proj.slides.filter(x=>x.si===sl.si&&x.type!=='end'), pos=inSong.indexOf(sl)+1;
+  const nowL=document.getElementById('ppNowLbl'), nxL=document.getElementById('ppNextLbl');
+  if(nowL) nowL.textContent=(sq?'TANI':'NOW')+(sl.type==='end'?'':' · '+(it?it.song.title:'')+' · '+pos+'/'+inSong.length);
+  if(nxL){
+    let t=sq?'PASUESI':'NEXT';
+    if(hasNext){ const ni=_proj.items[Math.min(nx.si,n-1)]; t+=(nx.si!==sl.si)?' · ♪ '+(ni?ni.song.title:''):' · '+(inSong.indexOf(nx)+1)+'/'+inSong.length; }
+    else t+=' · '+(sq?'fundi':'end');
+    nxL.textContent=t;
+  }
+  const list=document.getElementById('ppList');
+  if(list){
+    list.textContent='';
+    if(n>1) _proj.items.forEach((x,i)=>{ const d=document.createElement('div'); d.className='pp-li'+(i===sl.si?' cur':''); d.textContent=(i+1)+'. '+x.song.title; list.appendChild(d); });
+  }
+}
 
 function _projOpen(items,startAt){
   items=items.filter(it=>it.song&&it.song.lyricsRaw&&(it.song.lyricsRaw.Guitar||it.song.lyricsRaw.Piano));
@@ -4501,10 +4612,14 @@ function _projOpen(items,startAt){
   pj.addEventListener('pointerdown',_projPointerDown);
   pj.addEventListener('pointerup',_projPointerUp);
   pj.addEventListener('mousemove',_projHud);
-  document.addEventListener('fullscreenchange',_projOnResize);
+  document.addEventListener('fullscreenchange',_projOnFsChange);
   if('wakeLock' in navigator) navigator.wakeLock.request('screen').then(wl=>{ _proj.wl=wl; }).catch(()=>{});
   // Desktop: go fullscreen right away (this runs from a button click, so the browser allows it)
-  if(window.matchMedia&&matchMedia('(pointer:fine)').matches&&pj.requestFullscreen) pj.requestFullscreen().then(()=>{ _proj.fs=true; }).catch(()=>{});
+  // Like PowerPoint: 2 displays -> presenter view here + lyrics fullscreen on the other; 1 display -> fullscreen here
+  if(window.matchMedia&&matchMedia('(pointer:fine)').matches){
+    if(window.screen&&screen.isExtended===true&&window.getScreenDetails&&_projChannel()) projOpenOutput(true);
+    else if(pj.requestFullscreen) pj.requestFullscreen().then(()=>{ _proj.fs=true; }).catch(()=>{});
+  }
   if(_projChannel()) _proj.bc.postMessage({t:'hello'});
   _projRender(); _projHud();
   const h=document.getElementById('projHelp');
@@ -4513,10 +4628,12 @@ function _projOpen(items,startAt){
 function projClose(){
   if(!_proj.open) return;
   if(_proj.bc&&_proj.linked) _proj.bc.postMessage({t:'close'});
+  if(_proj.frame) _projFrameClose();
+  clearInterval(_proj.winT); _proj.win=null;
   _proj.open=false; _proj.linked=false;
   const ob=document.getElementById('projOutBtn'); if(ob) ob.classList.remove('on');
   const pj=document.getElementById('projector');
-  pj.style.display='none'; pj.setAttribute('aria-hidden','true'); pj.classList.remove('hud','blank');
+  pj.style.display='none'; pj.setAttribute('aria-hidden','true'); pj.classList.remove('hud','blank','presenter');
   clearTimeout(_proj.hudT);
   document.body.style.overflow=_proj.prevOverflow;
   window.removeEventListener('keydown',_projKey,true);
@@ -4524,7 +4641,7 @@ function projClose(){
   pj.removeEventListener('pointerdown',_projPointerDown);
   pj.removeEventListener('pointerup',_projPointerUp);
   pj.removeEventListener('mousemove',_projHud);
-  document.removeEventListener('fullscreenchange',_projOnResize);
+  document.removeEventListener('fullscreenchange',_projOnFsChange);
   if(document.fullscreenElement&&_proj.fs){ document.exitFullscreen&&document.exitFullscreen().catch(()=>{}); }
   _proj.fs=false;
   if(_proj.wl){ try{ _proj.wl.release(); }catch(e){} _proj.wl=null; }
@@ -4559,19 +4676,64 @@ function _projOnMsg(ev){
   }
   if(!_proj.open) return;
   if(m.t==='ready'){
-    _proj.linked=true;
-    const ob=document.getElementById('projOutBtn'); if(ob) ob.classList.add('on');
-    _projSync();
+    if(!_proj.linked) _projSetLinked(true); else _projSync();
   } else if(m.t==='cmd'){ if(_projCmd(m.key)) _projHud(); }
 }
-function projOpenOutput(){
-  if(!_projChannel()){ showToast(currentLang==='sq'?'Shfletuesi nuk e mbështet ekranin e dytë':'This browser does not support the second screen','error'); return; }
-  const w=window.open(location.pathname+'?projector=out','asb_proj_out','popup,width=1100,height=640');
-  if(!w){ showToast(currentLang==='sq'?'Lejo dritaret popup për këtë faqe':'Allow pop-ups for this site','error'); return; }
-  // Leave fullscreen here, otherwise the new window opens behind it
+// Ends the fullscreen-iframe output (Esc on the second screen, 🖥 pressed again, or projector closed)
+function _projFrameClose(fromFs){
+  _proj.frame=false;
+  const f=document.getElementById('projOutFrame');
+  if(!fromFs&&f&&document.fullscreenElement===f){ try{ document.exitFullscreen(); }catch(e){} }
+  if(f) f.remove();
+  if(_proj.open&&_proj.linked) _projSetLinked(false);
+}
+// 🖥 : put the output fullscreen on the other display. Uses the Window Management API (Chrome/Edge):
+// the output page is loaded in a hidden same-origin iframe of THIS page and that iframe is made fullscreen
+// on the second screen, so no extra window or click is needed. Falls back to a pop-up window.
+async function projOpenOutput(auto){
+  const sq=currentLang==='sq';
+  if(!_projChannel()){ showToast(sq?'Shfletuesi nuk e mbështet ekranin e dytë':'This browser does not support the second screen','error'); return; }
+  if(!auto&&_proj.frame){ _projFrameClose(); return; }
+  if(!auto&&_proj.win&&!_proj.win.closed){ _proj.win.focus(); return; }
+  let target=null;
+  if('getScreenDetails' in window&&Element.prototype.requestFullscreen){
+    try{
+      const d=await window.getScreenDetails();
+      target=d.screens.find(s=>s!==d.currentScreen)||null;
+    }catch(e){ target=null; }
+  }
+  if(target){
+    if(document.fullscreenElement){ try{ await document.exitFullscreen(); }catch(e){} _proj.fs=false; }
+    let f=document.getElementById('projOutFrame');
+    if(f) f.remove();
+    f=document.createElement('iframe');
+    f.id='projOutFrame'; f.setAttribute('allow','fullscreen'); f.setAttribute('allowfullscreen',''); f.setAttribute('aria-hidden','true'); f.tabIndex=-1;
+    f.style.cssText='position:fixed;left:-9999px;top:0;width:960px;height:540px;border:0;z-index:10001;background:#000';
+    f.src=location.pathname+'?projector=out';
+    document.body.appendChild(f);
+    try{
+      await f.requestFullscreen({screen:target});
+      _proj.frame=true; _projSetLinked(true);
+      showToast(sq?'📽 Ekrani i dytë në ekran të plotë (Esc për ta mbyllur)':'📽 Second screen is fullscreen (Esc to close it)','success');
+      return;
+    }catch(e){ console.warn('second-screen fullscreen failed',e); f.remove(); }
+  }
+  if(auto){
+    // Opened automatically with the projector: no pop-up. No second display usable -> plain fullscreen here.
+    if(!_proj.open) return;
+    if(!target){ const pj=document.getElementById('projector'); if(pj.requestFullscreen) pj.requestFullscreen().then(()=>{ _proj.fs=true; }).catch(()=>{}); }
+    else showToast(sq?'Kliko 🖥 për ta hapur në ekranin e dytë':'Click 🖥 to show it on the second screen','');
+    return;
+  }
+  // Fallback: separate window, placed on the other display when we know where it is
+  let feat='popup,width=1100,height=640';
+  if(target&&typeof target.availLeft==='number') feat='popup,left='+target.availLeft+',top='+target.availTop+',width='+target.availWidth+',height='+target.availHeight;
+  const w=window.open(location.pathname+'?projector=out','asb_proj_out',feat);
+  if(!w){ showToast(target?(sq?'Lejoja u dha — kliko 🖥 edhe një herë':'Permission saved — click 🖥 once more'):(sq?'Lejo dritaret popup për këtë faqe':'Allow pop-ups for this site'),'error'); return; }
   if(document.fullscreenElement&&_proj.fs){ document.exitFullscreen&&document.exitFullscreen().catch(()=>{}); _proj.fs=false; }
-  _proj.linked=true;
-  const ob=document.getElementById('projOutBtn'); if(ob) ob.classList.add('on');
+  _proj.win=w; clearInterval(_proj.winT);
+  _proj.winT=setInterval(()=>{ if(!_proj.win||_proj.win.closed){ clearInterval(_proj.winT); _proj.win=null; if(_proj.open&&_proj.linked) _projSetLinked(false); } },1000);
+  _projSetLinked(true);
   setTimeout(_projSync,700);
 }
 // Runs once at load: ?projector=out turns this window into the display-only output
