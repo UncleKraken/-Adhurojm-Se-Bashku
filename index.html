@@ -1299,7 +1299,10 @@ footer{background:#07090F;color:rgba(255,255,255,0.55);padding:44px 24px 26px}
           <button class="btn btn-danger btn-sm" onclick="deleteCurrentSetlist()">🗑</button>
         </div>
         <!-- Stats bar -->
-        <div id="setlistStats" style="display:flex;gap:16px;font-size:12px;color:var(--text3)"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div id="setlistStats" style="display:flex;gap:16px;font-size:12px;color:var(--text3)"></div>
+          <button onclick="openOfflineModal()" style="background:none;border:none;color:var(--text3);font-family:'Poppins',sans-serif;font-size:11px;font-weight:600;cursor:pointer;text-decoration:underline">📥 <span data-sq="Përdor pa internet" data-en="Use offline">Përdor pa internet</span></button>
+        </div>
       </div>
 
       <!-- Service planner panel (rendered by renderSvcPanel) -->
@@ -2317,6 +2320,7 @@ footer{background:#07090F;color:rgba(255,255,255,0.55);padding:44px 24px 26px}
       <a onclick="showPage('about')" data-sq="Rreth Nesh" data-en="About">Rreth Nesh</a>
       <a onclick="showPage('guide')" data-sq="Udhëzues Teknik" data-en="Technical Guide">Udhëzues Teknik</a>
       <a onclick="showPage('copyright')" data-sq="E drejta e Autorit" data-en="Copyright">E drejta e Autorit</a>
+      <a onclick="openOfflineModal()" data-sq="📥 Përdor pa internet" data-en="📥 Use offline">📥 Përdor pa internet</a>
     </nav>
   </div>
   <div class="foot-bottom">© 2026 Kisha Kanaan Media Team. All rights reserved. Original songs belong to their respective copyright holders. &nbsp;<span class="foot-admin-trigger" onclick="openAdminLogin()" title="Hyr si Admin" style="opacity:.5;cursor:pointer;font-size:11px;border:1px solid rgba(255,255,255,0.2);padding:2px 8px;border-radius:6px;transition:opacity .2s" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.5">⚙ Admin</span></div>
@@ -3567,6 +3571,7 @@ function getSB() {
       console.warn('Supabase not configured — running in offline/localStorage mode');
       return null;
     }
+    if (typeof supabase === 'undefined') { console.warn('Supabase library not loaded — offline mode'); return null; }
     _sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
   }
   return _sb;
@@ -3749,7 +3754,9 @@ async function loadArtistsAsync() {
   if (!sb) return loadArtists();
   const { data, error } = await sb.from('artists').select('name').order('name');
   if (error) return loadArtists();
-  return (data || []).map(r => r.name);
+  const names = (data || []).map(r => r.name);
+  try{ if(names.length) localStorage.setItem('aa_artists', JSON.stringify(names)); }catch(e){}
+  return names;
 }
 async function upsertArtistAsync(name) {
   const sb = getSB();
@@ -3881,7 +3888,13 @@ function saveData(s){ try{ localStorage.setItem('aa_songs',JSON.stringify(s)); }
 function saveSongLocal(song){ const s=loadData(); const i=s.findIndex(x=>x.id===song.id); if(i>=0)s[i]=song; else s.push(song); saveData(s); }
 function loadArtists(){ const r=localStorage.getItem('aa_artists'); return r?JSON.parse(r):[...DEFAULT_ARTISTS]; }
 function saveArtists(a){ try{ localStorage.setItem('aa_artists',JSON.stringify(a)); }catch(e){ console.warn('saveArtists failed:',e); } }
-function loadPDFs(){ const r=localStorage.getItem('aa_pdfs'); return r?JSON.parse(r):{}; }
+function loadPDFs(){
+  try{
+    const own=JSON.parse(localStorage.getItem('aa_pdfs')||'null');
+    if(own&&Object.keys(own).length) return own;
+    return JSON.parse(localStorage.getItem('aa_pdfs_cache')||'null')||{};   // last list fetched from the server
+  }catch(e){ return {}; }
+}
 function savePDFs(p){ try{ localStorage.setItem('aa_pdfs',JSON.stringify(p)); }catch(e){ console.warn('savePDFs failed:',e); } }
 
 let SONGS   = loadData();
@@ -6575,6 +6588,153 @@ function _hideOfflineBanner(){ document.getElementById('offlineBanner')?.remove(
 window.addEventListener('offline',_showOfflineBanner);
 window.addEventListener('online',()=>{ _hideOfflineBanner(); showToast('✅ U rilidh interneti!','success'); });
 if(!navigator.onLine) _showOfflineBanner();
+
+// ═══════════════════════════════════════════════════════
+//  OFFLINE LIBRARY — "Download everything"
+//  Song text + chords are saved on every normal visit. This adds the PDF files and thumbnails,
+//  stored in the browser's Cache Storage and served by the service worker when there is no internet.
+// ═══════════════════════════════════════════════════════
+const OFFLINE_CACHE = 'asb-offline';
+const OFFLINE_META  = 'aa_offline_meta';
+const OFFLINE_LIBS  = [
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js',
+  'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'
+];
+let _offBusy = false, _offCancel = false, _offProg = null;
+
+function _offSupported(){ return 'caches' in window && 'serviceWorker' in navigator; }
+function _offIsStorage(u){
+  try{ const x=new URL(u); return x.hostname.endsWith('.supabase.co') && x.pathname.indexOf('/storage/v1/object/public/')===0; }
+  catch(e){ return false; }
+}
+function _offUrls(){
+  const set=new Set();
+  Object.values(PDFS||{}).forEach(o=>Object.values(o||{}).forEach(u=>{ if(typeof u==='string'&&_offIsStorage(u)) set.add(u); }));
+  (SONGS||[]).forEach(s=>{ if(typeof s.thumb==='string'&&_offIsStorage(s.thumb)) set.add(s.thumb); });
+  return [...set];
+}
+function _offMeta(){ try{ return JSON.parse(localStorage.getItem(OFFLINE_META)||'null'); }catch(e){ return null; } }
+function _offFmt(b){ if(!b) return '0 MB'; return b>=1073741824?(b/1073741824).toFixed(1)+' GB':Math.max(0.1,b/1048576).toFixed(b>=10485760?0:1)+' MB'; }
+
+// Pull the newest songs, PDF links and artists so what we download is current
+async function _offRefreshData(){
+  const sb=getSB(); if(!sb) return;
+  const {data,error}=await sb.from('songs').select('*').order('created_at',{ascending:false});
+  if(!error&&data&&data.length){
+    const songs=data.map(mapRow); _writeSongsCache(songs);
+    SONGS.length=0; songs.forEach(x=>SONGS.push(x));
+    SONGS.forEach(x=>{ if(!x.thumb&&x.thumbGrad) x.thumb=makeThumbnail(x.thumbGrad,x.title); });
+  }
+  const fresh=await loadPDFsAsync();
+  Object.keys(PDFS).forEach(k=>delete PDFS[k]); Object.assign(PDFS,fresh);
+  try{ const a=await loadArtistsAsync(); if(a&&a.length){ ARTISTS.length=0; a.forEach(x=>ARTISTS.push(x)); } }catch(e){}
+  try{ renderHome(); populateFilters(); }catch(e){}
+}
+
+async function offlineDownload(){
+  if(_offBusy) return;
+  if(!_offSupported()){ showToast(_L('Ky shfletues nuk e mbështet përdorimin offline.','This browser does not support offline use.'),'error'); return; }
+  if(!navigator.onLine){ showToast(_L('Duhet internet për të shkarkuar.','You need internet to download.'),'error'); return; }
+  _offBusy=true; _offCancel=false; _offProg={done:0,total:0,failed:0,phase:'prep'}; _offRender();
+  try{
+    try{ if(navigator.storage&&navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
+    await _offRefreshData();
+    const cache=await caches.open(OFFLINE_CACHE);
+    const urls=_offUrls(), keep=new Set(urls);
+    for(const req of await cache.keys()){ if(!keep.has(req.url)) await cache.delete(req); }   // drop files that no longer exist
+    const have=new Set((await cache.keys()).map(r=>r.url));
+    const todo=urls.filter(u=>!have.has(u));
+    _offProg={done:urls.length-todo.length,total:urls.length,failed:0,phase:'files'}; _offRender();
+    let idx=0, bytes=(_offMeta()&&_offMeta().bytes)||0;
+    const worker=async()=>{
+      while(!_offCancel){
+        const i=idx++; if(i>=todo.length) return;
+        const u=todo[i]; let ok=false;
+        for(let a=0;a<2&&!ok&&!_offCancel;a++){
+          try{
+            const r=await fetch(u,{mode:'cors',credentials:'omit'});
+            if(r.ok){ bytes+=parseInt(r.headers.get('content-length')||'0',10)||0; await cache.put(u,r); ok=true; }
+          }catch(e){}
+        }
+        if(ok) _offProg.done++; else _offProg.failed++;
+        _offRender();
+      }
+    };
+    await Promise.all([worker(),worker(),worker(),worker()]);
+    if(!_offCancel){
+      _offProg.phase='libs'; _offRender();
+      for(const u of OFFLINE_LIBS){ try{ await fetch(u,{mode:'cors',credentials:'omit'}); }catch(e){} }   // the service worker keeps these
+    }
+    const total=urls.length, ok=_offProg.done;
+    if(!_offCancel){
+      try{ localStorage.setItem(OFFLINE_META,JSON.stringify({time:Date.now(),total,ok,failed:_offProg.failed,bytes,songs:SONGS.length})); }catch(e){}
+      showToast(_offProg.failed?_L('⚠️ U shkarkuan '+ok+' nga '+total+' skedarë. Provo përsëri për të tjerët.','⚠️ Downloaded '+ok+' of '+total+' files. Try again for the rest.'):_L('✅ Gati pa internet!','✅ Ready for offline use!'),_offProg.failed?'':'success',4000);
+    }
+  }catch(e){
+    console.warn('offlineDownload',e);
+    showToast(_L('❌ Shkarkimi dështoi. Provo përsëri.','❌ Download failed. Try again.'),'error');
+  }finally{ _offBusy=false; _offProg=null; _offRender(); }
+}
+function offlineCancel(){ _offCancel=true; }
+async function offlineRemove(){
+  if(_offBusy) return;
+  if(!confirm(_L('Fshi skedarët e shkarkuar nga kjo pajisje?','Remove the downloaded files from this device?'))) return;
+  try{ await caches.delete(OFFLINE_CACHE); localStorage.removeItem(OFFLINE_META); }catch(e){}
+  _offRender();
+}
+
+function openOfflineModal(){
+  let m=document.getElementById('offlineModal');
+  if(!m){
+    m=document.createElement('div'); m.id='offlineModal';
+    m.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)';
+    m.onclick=e=>{ if(e.target===m) closeOfflineModal(); };
+    document.body.appendChild(m);
+  }
+  m.style.display='flex'; _offRender();
+}
+function closeOfflineModal(){ const m=document.getElementById('offlineModal'); if(m) m.style.display='none'; }
+
+async function _offRender(){
+  const m=document.getElementById('offlineModal'); if(!m||m.style.display==='none') return;
+  const meta=_offMeta(), prog=_offProg, sup=_offSupported();
+  let used=0; try{ if(navigator.storage&&navigator.storage.estimate) used=(await navigator.storage.estimate()).usage||0; }catch(e){}
+  let cachedN=0; if(sup){ try{ cachedN=(await (await caches.open(OFFLINE_CACHE)).keys()).length; }catch(e){} }
+  const haveSongs=!!localStorage.getItem('aa_songs_cache');
+  const total=_offUrls().length;
+  let body='';
+  if(!sup){
+    body=`<div class="svc-warn">${_L('Ky shfletues (ose kjo mënyrë hapjeje) nuk e mbështet përdorimin offline. Hape faqen në Chrome, Edge ose Safari nga adresa e saj.','This browser (or this way of opening the page) does not support offline use. Open the site in Chrome, Edge or Safari from its web address.')}</div>`;
+  } else if(prog){
+    const pct=prog.total?Math.round(prog.done/prog.total*100):0;
+    const label=prog.phase==='prep'?_L('Duke përditësuar listën...','Updating the song list...'):(prog.phase==='libs'?_L('Duke ruajtur mjetet e aplikacionit...','Saving the app tools...'):_L('Duke shkarkuar PDF dhe foto...','Downloading PDFs and images...'));
+    body=`<div style="font-size:13px;color:var(--text2);margin-bottom:8px">${label}</div>
+      <div style="height:10px;background:var(--bg3);border-radius:100px;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--gold);transition:width .2s"></div></div>
+      <div style="font-size:12px;color:var(--text3);margin-top:6px">${prog.done} / ${prog.total}${prog.failed?' · ⚠️ '+prog.failed:''}</div>
+      <div style="margin-top:14px"><button class="btn btn-outline btn-sm" onclick="offlineCancel()">${_L('Ndalo','Stop')}</button></div>`;
+  } else {
+    const ready=meta&&meta.ok>0;
+    body=`<div style="display:grid;gap:8px;font-size:13px;color:var(--text2);margin-bottom:14px">
+        <div>${haveSongs?'✅':'⬜'} ${_L('Tekstet dhe akordet e këngëve','Song lyrics and chords')} <span style="color:var(--text3)">(${SONGS.length})</span></div>
+        <div>${ready?(meta.failed?'⚠️':'✅'):'⬜'} ${_L('PDF dhe foto','PDFs and images')} <span style="color:var(--text3)">(${cachedN} / ${total})</span></div>
+        ${ready?`<div style="font-size:12px;color:var(--text3)">${_L('Përditësuar','Updated')}: ${new Date(meta.time).toLocaleString(currentLang==='sq'?'sq-AL':'en-GB')}${used?' · '+_L('Hapësira','Storage')+': '+_offFmt(used):''}</div>`:''}
+      </div>
+      <div class="svc-row">
+        <button class="btn btn-primary btn-sm" onclick="offlineDownload()" ${navigator.onLine?'':'disabled'}>${ready?'🔄 '+_L('Përditëso','Update'):'📥 '+_L('Shkarko gjithçka','Download everything')}</button>
+        ${cachedN?`<button class="btn btn-outline btn-sm" onclick="offlineRemove()">🗑 ${_L('Fshi','Remove')}</button>`:''}
+      </div>
+      ${navigator.onLine?'':`<div style="font-size:11px;color:var(--text3);margin-top:8px">${_L('Je offline — shkarkimi kërkon internet.','You are offline — downloading needs internet.')}</div>`}
+      <div style="font-size:11px;color:var(--text3);margin-top:12px;line-height:1.6">${_L('Më mirë me WiFi: mund të jenë disa dhjetëra MB. Videot e YouTube nuk funksionojnë pa internet.','Best on WiFi: it can be a few dozen MB. YouTube videos do not work without internet.')}</div>`;
+  }
+  m.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px;max-width:440px;width:100%;max-height:90vh;overflow:auto;font-family:'Poppins',sans-serif">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><div style="font-size:17px;font-weight:700;color:var(--text)">📥 ${_L('Përdor pa internet','Use offline')}</div>
+      <button onclick="closeOfflineModal()" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--text3)">✕</button></div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:16px;line-height:1.6">${_L('Ruaj këngët dhe PDF-të në këtë pajisje, që aplikacioni të funksionojë edhe në kishë pa WiFi.','Save the songs and PDFs on this device so the app works in church without WiFi.')}</div>
+    ${body}</div>`;
+}
 
 // ── PWA INSTALL PROMPT ──
 let _pwaInstallPrompt = null;
