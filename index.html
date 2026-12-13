@@ -3063,7 +3063,8 @@ async function renderStatsDashboard() {
     try{
       // Pass as string — matches text overload; ambiguous if only bigint/integer exist
       const {error} = await sb.rpc('increment_stat', {p_song_id:'__healthcheck__', p_type:'view'});
-      if(error){
+      // The test id is not a number, so a working function rejects it at the bigint cast — that means it exists and is reachable
+      if(error && !/invalid input syntax/i.test(error.message||'')){
         const isNotExist   = error.message.includes('not exist');
         const isAmbiguous  = error.message.includes('best candidate') || error.message.includes('ambiguous');
         const isRLS        = error.message.includes('row-level security') || error.message.includes('policy');
@@ -6603,17 +6604,21 @@ const OFFLINE_LIBS  = [
   'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'
 ];
-let _offBusy = false, _offCancel = false, _offProg = null;
+let _offBusy = false, _offCancel = false, _offProg = null, _offErr = '';
 
 function _offSupported(){ return 'caches' in window && 'serviceWorker' in navigator; }
 function _offIsStorage(u){
   try{ const x=new URL(u); return x.hostname.endsWith('.supabase.co') && x.pathname.indexOf('/storage/v1/object/public/')===0; }
   catch(e){ return false; }
 }
-function _offUrls(){
+function _offOpts(){ try{ return Object.assign({pdf:true,img:true},JSON.parse(localStorage.getItem('aa_offline_opts')||'{}')); }catch(e){ return {pdf:true,img:true}; } }
+function offlineSetOpt(k,v){ const o=_offOpts(); o[k]=!!v; try{ localStorage.setItem('aa_offline_opts',JSON.stringify(o)); }catch(e){} _offRender(); }
+// kinds: which files to include (default: whatever the checkboxes say)
+function _offUrls(kinds){
+  kinds=kinds||_offOpts();
   const set=new Set();
-  Object.values(PDFS||{}).forEach(o=>Object.values(o||{}).forEach(u=>{ if(typeof u==='string'&&_offIsStorage(u)) set.add(u); }));
-  (SONGS||[]).forEach(s=>{ if(typeof s.thumb==='string'&&_offIsStorage(s.thumb)) set.add(s.thumb); });
+  if(kinds.pdf) Object.values(PDFS||{}).forEach(o=>Object.values(o||{}).forEach(u=>{ if(typeof u==='string'&&_offIsStorage(u)) set.add(u); }));
+  if(kinds.img) (SONGS||[]).forEach(s=>{ if(typeof s.thumb==='string'&&_offIsStorage(s.thumb)) set.add(s.thumb); });
   return [...set];
 }
 function _offMeta(){ try{ return JSON.parse(localStorage.getItem(OFFLINE_META)||'null'); }catch(e){ return null; } }
@@ -6638,7 +6643,8 @@ async function offlineDownload(){
   if(_offBusy) return;
   if(!_offSupported()){ showToast(_L('Ky shfletues nuk e mbështet përdorimin offline.','This browser does not support offline use.'),'error'); return; }
   if(!navigator.onLine){ showToast(_L('Duhet internet për të shkarkuar.','You need internet to download.'),'error'); return; }
-  _offBusy=true; _offCancel=false; _offProg={done:0,total:0,failed:0,phase:'prep'}; _offRender();
+  { const o=_offOpts(); if(!o.pdf&&!o.img){ showToast(_L('Zgjidh të paktën PDF ose Foto.','Tick at least PDFs or Photos.'),'error'); return; } }
+  _offBusy=true; _offCancel=false; _offErr=''; _offProg={done:0,total:0,failed:0,phase:'prep'}; _offRender();
   try{
     try{ if(navigator.storage&&navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
     await _offRefreshData();
@@ -6657,7 +6663,8 @@ async function offlineDownload(){
           try{
             const r=await fetch(u,{mode:'cors',credentials:'omit'});
             if(r.ok){ bytes+=parseInt(r.headers.get('content-length')||'0',10)||0; await cache.put(u,r); ok=true; }
-          }catch(e){}
+            else _offErr='HTTP '+r.status+' · '+u.split('/').slice(-2).join('/');
+          }catch(e){ _offErr=String((e&&e.message)||e)+' · '+u.split('/').slice(-2).join('/'); }
         }
         if(ok) _offProg.done++; else _offProg.failed++;
         _offRender();
@@ -6670,7 +6677,7 @@ async function offlineDownload(){
     }
     const total=urls.length, ok=_offProg.done;
     if(!_offCancel){
-      try{ localStorage.setItem(OFFLINE_META,JSON.stringify({time:Date.now(),total,ok,failed:_offProg.failed,bytes,songs:SONGS.length})); }catch(e){}
+      try{ localStorage.setItem(OFFLINE_META,JSON.stringify({time:Date.now(),total,ok,failed:_offProg.failed,bytes,songs:SONGS.length,err:_offErr})); }catch(e){}
       showToast(_offProg.failed?_L('⚠️ U shkarkuan '+ok+' nga '+total+' skedarë. Provo përsëri për të tjerët.','⚠️ Downloaded '+ok+' of '+total+' files. Try again for the rest.'):_L('✅ Gati pa internet!','✅ Ready for offline use!'),_offProg.failed?'':'success',4000);
     }
   }catch(e){
@@ -6704,7 +6711,10 @@ async function _offRender(){
   let used=0; try{ if(navigator.storage&&navigator.storage.estimate) used=(await navigator.storage.estimate()).usage||0; }catch(e){}
   let cachedN=0; if(sup){ try{ cachedN=(await (await caches.open(OFFLINE_CACHE)).keys()).length; }catch(e){} }
   const haveSongs=!!localStorage.getItem('aa_songs_cache');
-  const total=_offUrls().length;
+  const opts=_offOpts(), total=_offUrls().length;
+  const kindUrls={pdf:_offUrls({pdf:true}),img:_offUrls({img:true})};
+  const cachedSet=new Set(); if(sup){ try{ (await (await caches.open(OFFLINE_CACHE)).keys()).forEach(r=>cachedSet.add(r.url)); }catch(e){} }
+  const tot={pdf:kindUrls.pdf.length,img:kindUrls.img.length}, cnt={pdf:kindUrls.pdf.filter(u=>cachedSet.has(u)).length,img:kindUrls.img.filter(u=>cachedSet.has(u)).length};
   let body='';
   if(!sup){
     body=`<div class="svc-warn">${_L('Ky shfletues (ose kjo mënyrë hapjeje) nuk e mbështet përdorimin offline. Hape faqen në Chrome, Edge ose Safari nga adresa e saj.','This browser (or this way of opening the page) does not support offline use. Open the site in Chrome, Edge or Safari from its web address.')}</div>`;
@@ -6718,12 +6728,15 @@ async function _offRender(){
   } else {
     const ready=meta&&meta.ok>0;
     body=`<div style="display:grid;gap:8px;font-size:13px;color:var(--text2);margin-bottom:14px">
-        <div>${haveSongs?'✅':'⬜'} ${_L('Tekstet dhe akordet e këngëve','Song lyrics and chords')} <span style="color:var(--text3)">(${SONGS.length})</span></div>
-        <div>${ready?(meta.failed?'⚠️':'✅'):'⬜'} ${_L('PDF dhe foto','PDFs and images')} <span style="color:var(--text3)">(${cachedN} / ${total})</span></div>
+        <div style="display:flex;gap:10px;align-items:center;color:var(--text2)"><span style="width:18px;text-align:center">📚</span><span>${_L('Tekstet dhe akordet','Lyrics and chords')} <span style="color:var(--text3)">(${SONGS.length}) · ${haveSongs?_L('ruhen automatikisht','saved automatically'):_L('ruhen kur hap faqen','saved when you open the site')}</span></span></div>
+        <label style="display:flex;gap:10px;align-items:center;cursor:pointer;color:var(--text)"><input type="checkbox" ${opts.pdf?'checked':''} onchange="offlineSetOpt('pdf',this.checked)" style="width:18px;height:18px;accent-color:var(--gold);cursor:pointer;margin:0"/><span>📄 ${_L('Skedarët PDF','PDF files')} <span style="color:var(--text3)">(${cnt.pdf} / ${tot.pdf})</span> ${(tot.pdf>0&&cnt.pdf>=tot.pdf)?'✅':''}</span></label>
+        <label style="display:flex;gap:10px;align-items:center;cursor:pointer;color:var(--text)"><input type="checkbox" ${opts.img?'checked':''} onchange="offlineSetOpt('img',this.checked)" style="width:18px;height:18px;accent-color:var(--gold);cursor:pointer;margin:0"/><span>🖼 ${_L('Fotot e këngëve','Song photos')} <span style="color:var(--text3)">(${cnt.img} / ${tot.img})</span> ${(tot.img>0&&cnt.img>=tot.img)?'✅':''}</span></label>
+        ${(tot.pdf+tot.img)===0?`<div style="font-size:11px;color:var(--text3)">${_L('Nuk u gjetën skedarë PDF/foto për t\'u shkarkuar. Shtypni "Shkarko" që të rifreskohet lista.','No PDF/image files found to download yet. Press Download to refresh the list.')}</div>`:''}
+        ${(meta&&meta.failed)?`<div style="font-size:11px;color:#c62828;word-break:break-all">⚠️ ${meta.failed} ${_L('skedarë dështuan','files failed')}${meta.err?' — '+String(meta.err).replace(/</g,'&lt;'):''}. ${_L('Shtyp Përditëso për të riprovuar.','Press Update to retry.')}</div>`:''}
         ${ready?`<div style="font-size:12px;color:var(--text3)">${_L('Përditësuar','Updated')}: ${new Date(meta.time).toLocaleString(currentLang==='sq'?'sq-AL':'en-GB')}${used?' · '+_L('Hapësira','Storage')+': '+_offFmt(used):''}</div>`:''}
       </div>
       <div class="svc-row">
-        <button class="btn btn-primary btn-sm" onclick="offlineDownload()" ${navigator.onLine?'':'disabled'}>${ready?'🔄 '+_L('Përditëso','Update'):'📥 '+_L('Shkarko gjithçka','Download everything')}</button>
+        <button class="btn btn-primary btn-sm" onclick="offlineDownload()">${meta?'🔄 '+_L('Përditëso','Update'):'📥 '+_L('Shkarko gjithçka','Download everything')}</button>
         ${cachedN?`<button class="btn btn-outline btn-sm" onclick="offlineRemove()">🗑 ${_L('Fshi','Remove')}</button>`:''}
       </div>
       ${navigator.onLine?'':`<div style="font-size:11px;color:var(--text3);margin-top:8px">${_L('Je offline — shkarkimi kërkon internet.','You are offline — downloading needs internet.')}</div>`}
