@@ -1,0 +1,8 @@
+# robots.txt — Adhurojmë Së Bashku
+User-agent: *
+Allow: /
+
+# Keep the admin panel out of search results
+Disallow: /*?admin
+
+Sitemap: https://unclekraken.github.io/-Adhurojm-Se-Bashku/sitemap.xml
