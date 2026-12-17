@@ -2320,6 +2320,7 @@ footer{background:#07090F;color:rgba(255,255,255,0.55);padding:44px 24px 26px}
       <a onclick="showPage('about')" data-sq="Rreth Nesh" data-en="About">Rreth Nesh</a>
       <a onclick="showPage('guide')" data-sq="Udhëzues Teknik" data-en="Technical Guide">Udhëzues Teknik</a>
       <a onclick="showPage('copyright')" data-sq="E drejta e Autorit" data-en="Copyright">E drejta e Autorit</a>
+      <a href="s/" data-sq="📜 Lista e këngëve" data-en="📜 Song list">📜 Lista e këngëve</a>
       <a onclick="openOfflineModal()" data-sq="📥 Përdor pa internet" data-en="📥 Use offline">📥 Përdor pa internet</a>
     </nav>
   </div>
@@ -2875,6 +2876,15 @@ footer{background:#07090F;color:rgba(255,255,255,0.55);padding:44px 24px 26px}
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn btn-primary btn-sm" onclick="generateAndDownloadSitemap()">🗺️ Gjenero Sitemap tani</button>
             <button class="btn btn-outline btn-sm" onclick="generateRobotsTxt()">🤖 Gjenero robots.txt</button>
+          </div>
+          <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+            <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">🔎 Faqe SEO për çdo këngë (Google + WhatsApp)</div>
+            <p style="font-size:13px;color:var(--text2);line-height:1.8;margin-bottom:10px">Krijon një faqe të thjeshtë për çdo këngë (titull, përshkrim, fillimi i tekstit) që Google mund ta lexojë, plus faqen e listës dhe <strong>sitemap.xml</strong>.<br>
+            1. Shtyp butonin → shkarkohet <strong>seo-faqet.zip</strong><br>
+            2. Hape zip-in → ngarko te GitHub <strong>dosjen "s"</strong> dhe <strong>sitemap.xml</strong> (zëvendëson të vjetrin) pranë index.html<br>
+            3. Search Console → Sitemaps → shto sitemap.xml përsëri<br>
+            Rigjenero sa herë që shton këngë të reja.</p>
+            <button class="btn btn-primary btn-sm" onclick="generateSeoPages()">🔎 Gjenero Faqet SEO (zip)</button>
           </div>
         </div>
         <div class="admin-form" style="background:var(--gold-muted);border-color:rgba(201,151,58,0.3)">
@@ -5694,6 +5704,130 @@ function generateAndDownloadSitemap(){
   a.click();
   setTimeout(()=>URL.revokeObjectURL(url), 1000);
   showToast(`✅ Sitemap u gjenerua me ${songUrls.length} këngë + ${staticUrls.length} faqe!`, 'success');
+}
+
+// ═══════════════════════════════════════════════════════
+//  SEO PAGES — one static HTML page per song (for Google + WhatsApp previews)
+//  Built entirely in the browser, downloaded as a zip. Nothing is uploaded automatically.
+// ═══════════════════════════════════════════════════════
+const _SEO_BASE = 'https://unclekraken.github.io/-Adhurojm-Se-Bashku/';
+const _SEO_CATS = {krishtlindje:'🎄 Krishtlindje',pashke:'✝️ Pashkë',femije:'👶 Fëmijë',shqip:'🦅 Shqip Original',himne:'⛪ Himne Tradicionale',oferte:'🎁 Këngë Oferte',lavderim:'🙌 Lavdërim',ngushellim:'🕊️ Ngushëllim'};
+function _seoEsc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function _seoSlug(t){ return String(t||'').toLowerCase().replace(/ë/g,'e').replace(/ç/g,'c').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60) || 'kenge'; }
+function _seoFile(s){ return _seoSlug(s.title)+'-'+s.id+'.html'; }
+function _seoCut(t,n){ t=String(t); return t.length<=n ? t : t.slice(0,n-1).replace(/\s+\S*$/,'')+'…'; }
+// first few plain lyric lines (no chords) — enough for Google to match, full song stays in the app
+function _seoExcerpt(s, maxLines){
+  const raw = s.lyricsRaw?.Guitar || s.lyricsRaw?.Piano || '';
+  let out = [];
+  try{
+    for(const sec of parseLyricsText(raw)){
+      for(const l of sec.lines){ if(l.chordOnly) continue; if(l.sq) out.push(l.sq); if(out.length>=maxLines) return out; }
+    }
+  }catch(e){}
+  return out;
+}
+const _SEO_CSS = 'body{margin:0;font-family:Poppins,Segoe UI,Arial,sans-serif;background:#f4f6fb;color:#1c2a44;line-height:1.6}header{background:#2c4074;color:#fff;padding:14px 20px}header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:760px;margin:0 auto;padding:24px 18px}h1{font-size:26px;margin:0 0 6px}.meta{color:#5a6a8a;font-size:14px;margin-bottom:18px}.chip{display:inline-block;margin:2px 6px 2px 0;padding:2px 12px;border-radius:100px;background:#e3e9f6;font-size:12px;color:#2c4074;text-decoration:none}.box{background:#fff;border-radius:14px;padding:18px 20px;margin:18px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}.lyr{white-space:pre-line;font-size:16px}.btn{display:inline-block;background:#c9973a;color:#fff;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:100px;margin:6px 0}ul{padding-left:20px;columns:2}li{margin:3px 0}footer{text-align:center;color:#6a7a9a;font-size:13px;padding:24px}a{color:#2c4074}@media(max-width:560px){ul{columns:1}}';
+function _seoPage(s, others){
+  const file = _seoFile(s), url = _SEO_BASE+'s/'+file;
+  const app = _SEO_BASE+'?song='+encodeURIComponent(s.id)+'&slug='+_seoSlug(s.title);
+  const orig = s.original && s.original.trim() && s.original.trim().toLowerCase()!==s.title.trim().toLowerCase() ? s.original.trim() : '';
+  const nameFull = s.title + (orig?' ('+orig+')':'');
+  const title = nameFull+' – Akorde & Tekst Shqip | Adhurojmë Së Bashku';
+  const desc = _seoCut(`${nameFull} nga ${s.artist}: akorde, tekst shqip dhe PDF për kitarë e piano. Tonaliteti ${s.key}${s.bpm?', '+s.bpm+' BPM':''}. Falas për ekipet e adhurimit.`,158);
+  const ex = _seoExcerpt(s,8);
+  const cats = (s.categories||[]).filter(c=>_SEO_CATS[c]);
+  const ld = {"@context":"https://schema.org","@type":"MusicComposition","name":s.title,"inLanguage":"sq","musicalKey":s.key||undefined,"url":url,
+    "isPartOf":{"@type":"WebSite","name":"Adhurojmë Së Bashku","url":_SEO_BASE},"publisher":{"@type":"Organization","name":"Kisha Kanaan Media Team"}};
+  if(orig) ld.alternateName = orig;
+  const ldJson = JSON.stringify(ld).replace(/</g,'\\u003c');
+  return `<!DOCTYPE html>
+<html lang="sq"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>${_seoEsc(title)}</title>
+<meta name="description" content="${_seoEsc(desc)}"/>
+<link rel="canonical" href="${_seoEsc(url)}"/>
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large"/>
+<meta property="og:type" content="article"/><meta property="og:site_name" content="Adhurojmë Së Bashku"/><meta property="og:locale" content="sq_AL"/>
+<meta property="og:title" content="${_seoEsc(title)}"/><meta property="og:description" content="${_seoEsc(desc)}"/>
+<meta property="og:url" content="${_seoEsc(url)}"/><meta property="og:image" content="${_SEO_BASE}og-image.jpg"/>
+<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${_seoEsc(title)}"/><meta name="twitter:description" content="${_seoEsc(desc)}"/><meta name="twitter:image" content="${_SEO_BASE}og-image.jpg"/>
+<link rel="icon" href="../favicon.ico"/>
+<script type="application/ld+json">${ldJson}<\/script>
+<style>${_SEO_CSS}</style></head><body>
+<header><a href="../">Adhurojmë Së Bashku</a> &nbsp;·&nbsp; <a href="./" style="font-weight:400">Të gjitha këngët</a></header>
+<main>
+<h1>${_seoEsc(nameFull)}</h1>
+<div class="meta">${_seoEsc(s.artist)} · Tonaliteti: ${_seoEsc(s.key)}${s.bpm?' · '+_seoEsc(s.bpm)+' BPM':''}${s.capo?' · Capo '+_seoEsc(s.capo):''}</div>
+<div>${cats.map(c=>`<span class="chip">${_seoEsc(_SEO_CATS[c])}</span>`).join('')}</div>
+<div class="box"><p>Akorde dhe tekst shqip për <strong>${_seoEsc(nameFull)}</strong> nga ${_seoEsc(s.artist)}${(s.instruments&&s.instruments.length)?', për '+s.instruments.map(i=>i==='Guitar'?'kitarë':i==='Piano'?'piano':i).map(_seoEsc).join(' dhe '):''}. Shkarko PDF-në falas, transpozo tonin dhe përdore në adhurim.</p>
+<p><a class="btn" href="${_seoEsc(app)}">🎸 Hap këngën me akorde</a></p></div>
+${ex.length?`<div class="box"><h2 style="font-size:17px;margin-top:0">Fillimi i tekstit</h2><div class="lyr">${ex.map(_seoEsc).join('\n')}</div><p style="color:#6a7a9a;font-size:13px">… teksti i plotë dhe akordet janë te aplikacioni.</p></div>`:''}
+${others.length?`<div class="box"><h2 style="font-size:17px;margin-top:0">Këngë të tjera</h2><ul>${others.map(o=>`<li><a href="${_seoEsc(_seoFile(o))}">${_seoEsc(o.title)}</a></li>`).join('')}</ul></div>`:''}
+</main><footer>Adhurojmë Së Bashku — Kisha Kanaan Media Team · Këngë adhurimi shqip me akorde</footer></body></html>`;
+}
+function _seoHub(songs){
+  const url = _SEO_BASE+'s/';
+  const title = 'Këngë Adhurimi Shqip me Akorde & Tekst – Lista e plotë | Adhurojmë Së Bashku';
+  const desc = `Lista e plotë e ${songs.length} këngëve të adhurimit në shqip me akorde, tekst dhe PDF falas: Krishtlindje, Pashkë, lavdërim, himne dhe më shumë.`;
+  const li = a => a.map(s=>`<li><a href="${_seoEsc(_seoFile(s))}">${_seoEsc(s.title)}</a> <span style="color:#6a7a9a;font-size:13px">— ${_seoEsc(s.artist)}</span></li>`).join('');
+  let sections = '';
+  Object.keys(_SEO_CATS).forEach(c=>{ const a=songs.filter(s=>(s.categories||[]).includes(c)); if(a.length) sections += `<div class="box"><h2 style="font-size:18px;margin-top:0">${_seoEsc(_SEO_CATS[c])} (${a.length})</h2><ul>${li(a)}</ul></div>`; });
+  const sorted=[...songs].sort((a,b)=>a.title.localeCompare(b.title,'sq',{sensitivity:'base'}));
+  return `<!DOCTYPE html>
+<html lang="sq"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>${_seoEsc(title)}</title><meta name="description" content="${_seoEsc(desc)}"/>
+<link rel="canonical" href="${url}"/><meta name="robots" content="index, follow"/>
+<meta property="og:type" content="website"/><meta property="og:title" content="${_seoEsc(title)}"/><meta property="og:description" content="${_seoEsc(desc)}"/><meta property="og:url" content="${url}"/><meta property="og:image" content="${_SEO_BASE}og-image.jpg"/><meta property="og:locale" content="sq_AL"/>
+<link rel="icon" href="../favicon.ico"/><style>${_SEO_CSS}</style></head><body>
+<header><a href="../">Adhurojmë Së Bashku</a></header>
+<main><h1>Këngë adhurimi shqip me akorde</h1>
+<p class="meta">${songs.length} këngë me akorde, tekst dhe PDF falas për ekipet e adhurimit. <a href="../">Hap aplikacionin</a></p>
+${sections}
+<div class="box"><h2 style="font-size:18px;margin-top:0">Të gjitha këngët (A–Z)</h2><ul>${li(sorted)}</ul></div>
+</main><footer>Adhurojmë Së Bashku — Kisha Kanaan Media Team</footer></body></html>`;
+}
+// ── minimal ZIP writer (no compression) — no external library needed ──
+let _crcTable=null;
+function _crc32(u8){
+  if(!_crcTable){ _crcTable=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; _crcTable[n]=c>>>0; } }
+  let c=0xFFFFFFFF; for(let i=0;i<u8.length;i++) c=_crcTable[(c^u8[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0;
+}
+function _zipStore(files){
+  const enc=new TextEncoder(), parts=[], central=[]; let offset=0;
+  const u16=n=>[n&255,(n>>>8)&255], u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
+  files.forEach(f=>{
+    const name=enc.encode(f.name), data=enc.encode(f.text), crc=_crc32(data);
+    const head=new Uint8Array([0x50,0x4B,3,4, ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0)]);
+    parts.push(head,name,data);
+    central.push({name,crc,size:data.length,offset});
+    offset+=head.length+name.length+data.length;
+  });
+  const cdStart=offset;
+  central.forEach(c=>{
+    const rec=new Uint8Array([0x50,0x4B,1,2, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(c.crc), ...u32(c.size), ...u32(c.size), ...u16(c.name.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(c.offset)]);
+    parts.push(rec,c.name); offset+=rec.length+c.name.length;
+  });
+  const end=new Uint8Array([0x50,0x4B,5,6, ...u16(0), ...u16(0), ...u16(central.length), ...u16(central.length), ...u32(offset-cdStart), ...u32(cdStart), ...u16(0)]);
+  parts.push(end);
+  return new Blob(parts,{type:'application/zip'});
+}
+function generateSeoPages(){
+  const songs = SONGS.filter(s=>s && s.id && s.title);
+  if(!songs.length){ showToast('Nuk ka këngë të ngarkuara!','error'); return; }
+  const today = new Date().toISOString().slice(0,10);
+  const files = [];
+  songs.forEach(s=>{
+    const others = songs.filter(o=>o.id!==s.id && (o.categories||[]).some(c=>(s.categories||[]).includes(c))).slice(0,8);
+    files.push({name:'s/'+_seoFile(s), text:_seoPage(s, others)});
+  });
+  files.push({name:'s/index.html', text:_seoHub(songs)});
+  const urls = [_SEO_BASE, _SEO_BASE+'s/', ...songs.map(s=>_SEO_BASE+'s/'+_seoFile(s))];
+  const esc = t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  files.push({name:'sitemap.xml', text:`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`+urls.map((u,i)=>`  <url><loc>${esc(u)}</loc><lastmod>${today}</lastmod><changefreq>${i<2?'weekly':'monthly'}</changefreq><priority>${i===0?'1.0':i===1?'0.9':'0.8'}</priority></url>`).join('\n')+`\n</urlset>\n`});
+  const blob = _zipStore(files);
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='seo-faqet.zip'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  showToast(`✅ U krijuan ${songs.length} faqe këngësh + faqja e listës + sitemap.xml`,'success');
 }
 
 function generateRobotsTxt(){
