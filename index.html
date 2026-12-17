@@ -5672,19 +5672,15 @@ function generateAndDownloadSitemap(){
   const allUrls = [...staticUrls, ...songUrls];
 
   let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-  xml += `<?xml-stylesheet type="text/xsl" href="sitemap.xsl"?>\n`;
-  xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n`;
-  xml += `        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n\n`;
+  xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n\n`;
 
+  const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
   allUrls.forEach(u=>{
     xml += `  <url>\n`;
-    xml += `    <loc>${u.loc}</loc>\n`;
+    xml += `    <loc>${esc(u.loc)}</loc>\n`;
     xml += `    <lastmod>${today}</lastmod>\n`;
     xml += `    <changefreq>${u.freq}</changefreq>\n`;
     xml += `    <priority>${u.priority}</priority>\n`;
-    if(u.title){
-      xml += `    <!-- ${u.title}${u.artist?' — '+u.artist:''} -->\n`;
-    }
     xml += `  </url>\n\n`;
   });
 
